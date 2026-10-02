@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h3>Admin Dashboard</h3>
+
+<div class="row g-3 mt-1">
+
+  <div class="col-md-3">
+    <div class="card text-center p-3">
+      <h6>Total Members</h6>
+      <h4>0</h4>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card text-center p-3">
+      <h6>Collected This Month</h6>
+      <h4>₹0</h4>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card text-center p-3">
+      <h6>Pending Payments</h6>
+      <h4>0</h4>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card text-center p-3">
+      <h6>Active Loans</h6>
+      <h4>0</h4>
+    </div>
+  </div>
+
+</div>
+
+<div class="mt-4">
+  <a class="btn btn-primary" href="#">Members</a>
+  <a class="btn btn-outline-primary" href="#">Verify Payments</a>
+  <a class="btn btn-outline-primary" href="#">Loans</a>
+  <a class="btn btn-outline-primary" href="#">Reports</a>
+</div>
+
+{% endblock %}
