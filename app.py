@@ -1,9 +1,28 @@
 from flask import Flask, render_template, request, redirect, session, flash
 from werkzeug.security import generate_password_hash, check_password_hash
 from db import get_connection
+from functools import wraps
 
 app = Flask(__name__)
 app.secret_key = "sangha-secret-key"
+def login_required(f):
+    @wraps(f)
+    def wrapper(*args, **kwargs):
+        if "user_id" not in session:
+            flash("Please log in first.")
+            return redirect("/login")
+        return f(*args, **kwargs)
+    return wrapper
+
+def admin_required(f):
+    @wraps(f)
+    def wrapper(*args, **kwargs):
+        if "user_id" not in session:
+            return redirect("/login")
+        if session.get("role") != "admin":
+            return "Access denied. Admins only.", 403
+        return f(*args, **kwargs)
+    return wrapper
 
 @app.route("/")
 def home():
@@ -29,18 +48,42 @@ def register():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        db = get_connection(); cur = db.cursor(dictionary=True)
+        db = get_connection()
+        cur = db.cursor(dictionary=True)
         cur.execute("SELECT * FROM users WHERE email=%s", (request.form["email"],))
-        user = cur.fetchone(); db.close()
+        user = cur.fetchone()
+        db.close()
+
         if user and check_password_hash(user["password_hash"], request.form["password"]):
+            if user["status"] != "active":
+                flash("Your account is waiting for admin approval.")
+                return redirect("/login")
             session["user_id"] = user["id"]
             session["role"] = user["role"]
             session["name"] = user["name"]
             return redirect("/dashboard")
-        flash("Wrong email or password")
+
+    flash("Wrong email or password")
+
     return render_template("login.html")
 
 @app.route("/dashboard")
+@app.route("/dashboard")
+@login_required
+def dashboard():
+    if session["role"] == "admin":
+        return redirect("/admin/dashboard")
+    return redirect("/member/dashboard")
+
+@app.route("/member/dashboard")
+@login_required
+def member_dashboard():
+    return render_template("member_dashboard.html")
+
+@app.route("/admin/dashboard")
+@admin_required
+def admin_dashboard():
+    return render_template("admin_dashboard.html")
 def dashboard():
     if "user_id" not in session:
         return redirect("/login")
