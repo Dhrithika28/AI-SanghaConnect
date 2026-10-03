@@ -93,6 +93,16 @@ def dashboard():
 def logout():
     session.clear()
     return redirect("/login")
+try:
+    from payment_routes import payment_bp
+    app.register_blueprint(payment_bp)
+except ImportError as e:
+    print("payment_routes not loaded:", e)
 
+try:
+    from face_routes import face_bp
+    app.register_blueprint(face_bp)
+except ImportError as e:
+    print("face_routes not loaded:", e)
 if __name__ == "__main__":
     app.run(debug=True)
