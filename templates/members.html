@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h3>Members</h3>
+
+<div class="table-responsive">
+  <table class="table table-striped mt-3">
+
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Role</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+
+    <tbody>
+
+      {% for m in members %}
+      <tr>
+
+        <td>{{ m.id }}</td>
+        <td>{{ m.name }}</td>
+        <td>{{ m.email }}</td>
+        <td>{{ m.role }}</td>
+
+        <td>
+          {% if m.status == 'active' %}
+            <span class="badge bg-success">active</span>
+          {% elif m.status == 'pending' %}
+            <span class="badge bg-warning text-dark">pending</span>
+          {% else %}
+            <span class="badge bg-secondary">inactive</span>
+          {% endif %}
+        </td>
+
+        <td>
+
+          {% if m.status != 'active' %}
+          <form method="POST"
+                action="/admin/members/{{ m.id }}/approve"
+                class="d-inline">
+
+            <button class="btn btn-sm btn-success">
+              Approve
+            </button>
+
+          </form>
+          {% endif %}
+
+          {% if m.status == 'active' and m.id != session['user_id'] %}
+          <form method="POST"
+                action="/admin/members/{{ m.id }}/deactivate"
+                class="d-inline">
+
+            <button class="btn btn-sm btn-danger">
+              Deactivate
+            </button>
+
+          </form>
+          {% endif %}
+
+        </td>
+
+      </tr>
+
+      {% else %}
+
+      <tr>
+        <td colspan="6" class="text-center">
+          No members yet.
+        </td>
+      </tr>
+
+      {% endfor %}
+
+    </tbody>
+
+  </table>
+</div>
+
+{% endblock %}
