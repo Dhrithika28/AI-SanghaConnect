@@ -90,6 +90,28 @@ def dashboard():
     return "Welcome " + session["name"]
 
 @app.route("/logout")
+@app.route("/admin/members")
+@admin_required
+def admin_members():
+    db = get_connection(); cur = db.cursor(dictionary=True)
+    cur.execute("SELECT id, name, email, role, status FROM users ORDER BY id DESC")
+    members = cur.fetchall(); db.close()
+    return render_template("members.html", members=members)
+
+@app.route("/admin/members/<int:user_id>/<action>", methods=["POST"])
+@admin_required
+def member_action(user_id, action):
+    status_map = {"approve": "active", "deactivate": "inactive"}
+    if action not in status_map:
+        return "Invalid action", 400
+    if user_id == session["user_id"] and action == "deactivate":
+        flash("You cannot deactivate yourself.")
+        return redirect("/admin/members")
+    db = get_connection(); cur = db.cursor()
+    cur.execute("UPDATE users SET status=%s WHERE id=%s", (status_map[action], user_id))
+    db.commit(); db.close()
+    flash("Member updated.")
+    return redirect("/admin/members")
 def logout():
     session.clear()
     return redirect("/login")
