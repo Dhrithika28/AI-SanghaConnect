@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Face Registration</h3>
+<p class="text-muted">Your photo is not stored. Only a numeric face template is saved.</p>
+<video id="video" autoplay playsinline width="320" height="240" class="border rounded"></video>
+<canvas id="canvas" width="320" height="240" class="d-none"></canvas>
+<div class="form-check mt-2">
+  <input class="form-check-input" type="checkbox" id="consent">
+  <label class="form-check-label" for="consent">I consent to registering my face for login verification.</label>
+</div>
+<button id="capture" class="btn btn-primary mt-2">Capture and Register</button>
+<p id="msg" class="mt-2"></p>
+
+<script>
+const video = document.getElementById("video");
+const msg = document.getElementById("msg");
+
+navigator.mediaDevices.getUserMedia({ video: true })
+  .then(stream => { video.srcObject = stream; })
+  .catch(() => { msg.textContent = "Camera not available or permission denied."; });
+
+document.getElementById("capture").onclick = async () => {
+  if (!document.getElementById("consent").checked) {
+    msg.textContent = "Please tick the consent box first."; return;
+  }
+  const canvas = document.getElementById("canvas");
+  canvas.getContext("2d").drawImage(video, 0, 0, 320, 240);
+  const image = canvas.toDataURL("image/jpeg", 0.9);
+  msg.textContent = "Processing... please wait.";
+  try {
+    const r = await fetch("/face/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ image })
+    });
+    const d = await r.json();
+    msg.textContent = d.message;
+    if (d.ok) setTimeout(() => { location.href = "/dashboard"; }, 1500);
+  } catch (e) { msg.textContent = "Something went wrong. Try again."; }
+};
+</script>
+{% endblock %}
