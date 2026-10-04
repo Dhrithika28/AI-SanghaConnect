@@ -2,37 +2,111 @@
 
 {% block content %}
 
-<h3>Member Dashboard</h3>
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold mb-1">Member Dashboard</h2>
+    <p class="text-muted mb-0">Welcome to your AI-SanghaConnect account</p>
+  </div>
+</div>
 
-<div class="row g-3 mt-1">
+<!-- Summary Cards -->
+<div class="row g-4">
 
   <div class="col-md-4">
-    <div class="card text-center p-3">
-      <h6>This Month</h6>
-      <h4>Pending</h4>
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body p-4">
+        <p class="text-muted mb-2">This Month</p>
+        <h3 class="fw-bold">Pending</h3>
+        <small class="text-muted">Contribution status</small>
+      </div>
     </div>
   </div>
 
   <div class="col-md-4">
-    <div class="card text-center p-3">
-      <h6>Total Paid</h6>
-      <h4>₹0</h4>
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body p-4">
+        <p class="text-muted mb-2">Total Paid</p>
+        <h3 class="fw-bold">₹0</h3>
+        <small class="text-muted">Total contributions</small>
+      </div>
     </div>
   </div>
 
   <div class="col-md-4">
-    <div class="card text-center p-3">
-      <h6>Loan Balance</h6>
-      <h4>₹0</h4>
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body p-4">
+        <p class="text-muted mb-2">Loan Balance</p>
+        <h3 class="fw-bold">₹0</h3>
+        <small class="text-muted">Outstanding amount</small>
+      </div>
     </div>
   </div>
 
 </div>
 
-<div class="mt-4">
-  <a class="btn btn-primary" href="#">Pay Contribution</a>
-  <a class="btn btn-outline-primary" href="#">My Loans</a>
-  <a class="btn btn-outline-primary" href="#">Announcements</a>
+<!-- Quick Actions -->
+<div class="mt-5">
+
+  <h4 class="fw-bold mb-3">Quick Actions</h4>
+
+  <div class="row g-3">
+
+    <div class="col-md-4">
+      <a href="/contributions" class="btn btn-primary w-100 py-3">
+  Pay Contribution
+</a>
+    </div>
+
+    <div class="col-md-4">
+      <a href="#" class="btn btn-outline-primary w-100 py-3">
+        My Loans
+      </a>
+    </div>
+
+    <div class="col-md-4">
+      <a href="#" class="btn btn-outline-primary w-100 py-3">
+        Announcements
+      </a>
+    </div>
+    <div class="col-md-4">
+  <a href="/face/register" class="btn btn-outline-primary w-100 py-3">
+    Register Face
+  </a>
+</div>
+
+  </div>
+
+</div>
+
+<!-- Recent Activity -->
+<div class="mt-5">
+
+  <h4 class="fw-bold mb-3">Recent Activity</h4>
+
+  <div class="card shadow-sm border-0">
+    <div class="card-body">
+
+      <div class="d-flex justify-content-between align-items-center border-bottom py-3">
+        <div>
+          <strong>Monthly Contribution</strong>
+          <br>
+          <small class="text-muted">No payment recorded yet</small>
+        </div>
+        <span class="badge bg-warning text-dark">Pending</span>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center py-3">
+        <div>
+          <strong>Loan Activity</strong>
+          <br>
+          <small class="text-muted">No active loan information</small>
+        </div>
+        <span class="badge bg-secondary">No Data</span>
+      </div>
+
+    </div>
+  </div>
+
 </div>
 
 {% endblock %}

@@ -2,45 +2,144 @@
 
 {% block content %}
 
-<h3>Admin Dashboard</h3>
+<!-- Admin Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold mb-1">Admin Dashboard</h2>
+    <p class="text-muted mb-0">
+      Manage your Sangha activities from one place
+    </p>
+  </div>
 
-<div class="row g-3 mt-1">
+  <span class="badge bg-primary px-3 py-2">
+    Admin Panel
+  </span>
+</div>
+
+<!-- Summary Cards -->
+<div class="row g-4">
 
   <div class="col-md-3">
-    <div class="card text-center p-3">
-      <h6>Total Members</h6>
-      <h4>0</h4>
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body p-4">
+        <p class="text-muted mb-2">Total Members</p>
+        <h3 class="fw-bold">0</h3>
+        <small class="text-muted">Registered members</small>
+      </div>
     </div>
   </div>
 
   <div class="col-md-3">
-    <div class="card text-center p-3">
-      <h6>Collected This Month</h6>
-      <h4>₹0</h4>
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body p-4">
+        <p class="text-muted mb-2">Collected This Month</p>
+        <h3 class="fw-bold">₹0</h3>
+        <small class="text-muted">Monthly contributions</small>
+      </div>
     </div>
   </div>
 
   <div class="col-md-3">
-    <div class="card text-center p-3">
-      <h6>Pending Payments</h6>
-      <h4>0</h4>
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body p-4">
+        <p class="text-muted mb-2">Pending Payments</p>
+        <h3 class="fw-bold">0</h3>
+        <small class="text-muted">Awaiting verification</small>
+      </div>
     </div>
   </div>
 
   <div class="col-md-3">
-    <div class="card text-center p-3">
-      <h6>Active Loans</h6>
-      <h4>0</h4>
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body p-4">
+        <p class="text-muted mb-2">Active Loans</p>
+        <h3 class="fw-bold">0</h3>
+        <small class="text-muted">Currently active</small>
+      </div>
     </div>
   </div>
 
 </div>
 
-<div class="mt-4">
-  <a class="btn btn-primary" href="#">Members</a>
-  <a class="btn btn-outline-primary" href="#">Verify Payments</a>
-  <a class="btn btn-outline-primary" href="#">Loans</a>
-  <a class="btn btn-outline-primary" href="#">Reports</a>
+<!-- Quick Actions -->
+<div class="mt-5">
+
+  <h4 class="fw-bold mb-3">Quick Actions</h4>
+
+  <div class="row g-3">
+
+    <div class="col-md-3">
+      <a href="/admin/members" class="btn btn-primary w-100 py-3">
+  Members
+</a>
+    </div>
+
+    <div class="col-md-3">
+      <a href="#" class="btn btn-outline-primary w-100 py-3">
+        Verify Payments
+      </a>
+    </div>
+
+    <div class="col-md-3">
+      <a href="#" class="btn btn-outline-primary w-100 py-3">
+        Loans
+      </a>
+    </div>
+
+    <div class="col-md-3">
+      <a href="#" class="btn btn-outline-primary w-100 py-3">
+        Reports
+      </a>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Admin Activity -->
+<div class="mt-5">
+
+  <h4 class="fw-bold mb-3">Admin Activity</h4>
+
+  <div class="card shadow-sm border-0">
+    <div class="card-body">
+
+      <div class="d-flex justify-content-between align-items-center border-bottom py-3">
+        <div>
+          <strong>Payment Verification</strong>
+          <br>
+          <small class="text-muted">
+            No pending payment requests
+          </small>
+        </div>
+        <span class="badge bg-warning text-dark">0 Pending</span>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center border-bottom py-3">
+        <div>
+          <strong>Member Approvals</strong>
+          <br>
+          <small class="text-muted">
+            New member requests will appear here
+          </small>
+        </div>
+        <span class="badge bg-secondary">0 Pending</span>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center py-3">
+        <div>
+          <strong>Loan Requests</strong>
+          <br>
+          <small class="text-muted">
+            No new loan requests
+          </small>
+        </div>
+        <span class="badge bg-secondary">0 Pending</span>
+      </div>
+
+    </div>
+  </div>
+
 </div>
 
 {% endblock %}
