@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h3>My Contributions</h3>
+
+<div class="table-responsive">
+  <table class="table table-bordered mt-3">
+
+    <thead>
+      <tr>
+        <th>Month</th>
+        <th>Amount</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+
+    <tbody>
+
+      {% for r in rows %}
+      <tr>
+
+        <td>{{ r.month }}</td>
+        <td>₹{{ r.amount }}</td>
+
+        <td>
+          {% if r.status == 'Paid' %}
+            <span class="badge bg-success">Paid</span>
+          {% else %}
+            <span class="badge bg-warning text-dark">Pending</span>
+          {% endif %}
+        </td>
+
+      </tr>
+
+      {% else %}
+
+      <tr>
+        <td colspan="3" class="text-center">
+          No records yet.
+        </td>
+      </tr>
+
+      {% endfor %}
+
+    </tbody>
+
+  </table>
+</div>
+
+<div class="card p-3 mt-4" style="max-width:380px">
+
+  <h5>Pay via UPI</h5>
+
+  <img
+    src="{{ url_for('static', filename='qr.png') }}"
+    class="img-fluid mb-2"
+    alt="Sangha UPI QR"
+  >
+
+  <p class="small text-muted">
+    Scan, pay, then enter the UTR number below.
+  </p>
+
+  <form method="POST" action="/submit-utr">
+
+    <input
+      class="form-control mb-2"
+      name="utr"
+      placeholder="UTR / Transaction number"
+      required
+    >
+
+    <button class="btn btn-primary">
+      Submit UTR
+    </button>
+
+  </form>
+
+</div>
+
+{% endblock %}
