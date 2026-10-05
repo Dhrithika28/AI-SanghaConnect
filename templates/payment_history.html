@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h3>My Payments</h3>
+
+<div class="table-responsive">
+  <table class="table table-bordered mt-3">
+    <thead>
+      <tr>
+        <th>Month</th>
+        <th>Amount</th>
+        <th>UTR</th>
+        <th>Status</th>
+        <th>Submitted</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td>{{ r.month }}</td>
+        <td>₹{{ r.amount }}</td>
+        <td>{{ r.utr }}</td>
+
+        <td>
+          {% if r.status == 'Verified' %}
+            <span class="badge bg-success">Verified</span>
+          {% elif r.status == 'Rejected' %}
+            <span class="badge bg-danger">Rejected</span>
+          {% else %}
+            <span class="badge bg-warning text-dark">Pending</span>
+          {% endif %}
+        </td>
+
+        <td>{{ r.submitted_at.strftime('%d %b %Y') }}</td>
+      </tr>
+
+      {% else %}
+      <tr>
+        <td colspan="5" class="text-center">
+          No payments yet.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}
