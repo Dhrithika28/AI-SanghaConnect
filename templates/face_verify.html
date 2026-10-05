@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Face Verification</h3>
+<p class="text-muted">Look at the camera, then click Verify. Your photo is not stored.</p>
+<video id="video" autoplay playsinline width="320" height="240" class="border rounded"></video>
+<canvas id="canvas" width="320" height="240" class="d-none"></canvas>
+<div class="mt-2">
+  <button id="verify" class="btn btn-primary">Verify Face</button>
+  <form method="POST" action="/face/skip" class="d-inline">
+    <button class="btn btn-outline-secondary">Use password only</button>
+  </form>
+</div>
+<p id="msg" class="mt-2"></p>
+<script>
+const video = document.getElementById("video");
+const msg = document.getElementById("msg");
+navigator.mediaDevices.getUserMedia({ video: true })
+  .then(s => { video.srcObject = s; })
+  .catch(() => { msg.textContent = "Camera not available. Use password only."; });
+document.getElementById("verify").onclick = async () => {
+  const canvas = document.getElementById("canvas");
+  canvas.getContext("2d").drawImage(video, 0, 0, 320, 240);
+  msg.textContent = "Checking... please wait.";
+  try {
+    const r = await fetch("/face/verify", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ image: canvas.toDataURL("image/jpeg", 0.9) })
+    });
+    const d = await r.json();
+    msg.textContent = d.message;
+    if (d.ok) setTimeout(() => { location.href = "/dashboard"; }, 1000);
+  } catch (e) { msg.textContent = "Something went wrong. Try again."; }
+};
+</script>
+{% endblock %}
