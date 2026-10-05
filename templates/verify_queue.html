@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h3>Payments Waiting for Verification</h3>
+
+<div class="table-responsive">
+  <table class="table table-striped mt-3">
+    <thead>
+      <tr>
+        <th>Member</th>
+        <th>Month</th>
+        <th>Amount</th>
+        <th>UTR</th>
+        <th>Submitted</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td>{{ r.name }}</td>
+        <td>{{ r.month }}</td>
+        <td>₹{{ r.amount }}</td>
+        <td>{{ r.utr }}</td>
+        <td>{{ r.submitted_at.strftime('%d %b %Y') }}</td>
+
+        <td>
+          <form method="POST"
+                action="/admin/payments/{{ r.id }}/verify"
+                class="d-inline">
+            <button class="btn btn-sm btn-success">
+              Verify
+            </button>
+          </form>
+
+          <form method="POST"
+                action="/admin/payments/{{ r.id }}/reject"
+                class="d-inline">
+            <button class="btn btn-sm btn-danger">
+              Reject
+            </button>
+          </form>
+        </td>
+      </tr>
+
+      {% else %}
+      <tr>
+        <td colspan="6" class="text-center">
+          Nothing to verify.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}
