@@ -58,6 +58,12 @@ def login():
             if user["status"] != "active":
                 flash("Your account is waiting for admin approval.")
                 return redirect("/login")
+            if user.get("face_encoding"):
+                session.clear()
+                session["pending_id"] = user["id"]
+                session["pending_role"] = user["role"]
+                session["pending_name"] = user["name"]
+                return redirect("/face/verify")
             session["user_id"] = user["id"]
             session["role"] = user["role"]
             session["name"] = user["name"]
