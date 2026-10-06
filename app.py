@@ -96,6 +96,9 @@ def dashboard():
     return "Welcome " + session["name"]
 
 @app.route("/logout")
+def logout():
+    session.clear()
+    return redirect("/login")
 @app.route("/admin/members")
 @admin_required
 def admin_members():
@@ -121,6 +124,30 @@ def member_action(user_id, action):
 def logout():
     session.clear()
     return redirect("/login")
+@app.route("/announcements")
+@login_required
+def announcements():
+    db = get_connection(); cur = db.cursor(dictionary=True)
+    cur.execute("SELECT a.title, a.message, a.created_at, u.name AS author "
+                "FROM announcements a LEFT JOIN users u ON u.id=a.posted_by "
+                "ORDER BY a.created_at DESC, a.id DESC")
+    rows = cur.fetchall(); db.close()
+    return render_template("announcements.html", rows=rows)
+
+@app.route("/admin/announcements/new", methods=["POST"])
+@admin_required
+def post_announcement():
+    title = request.form.get("title", "").strip()
+    message = request.form.get("message", "").strip()
+    if not title or not message:
+        flash("Title and message are required.")
+        return redirect("/announcements")
+    db = get_connection(); cur = db.cursor()
+    cur.execute("INSERT INTO announcements (title, message, posted_by) VALUES (%s,%s,%s)",
+                (title, message, session["user_id"]))
+    db.commit(); db.close()
+    flash("Announcement posted.")
+    return redirect("/announcements")
 try:
     from payment_routes import payment_bp
     app.register_blueprint(payment_bp)
