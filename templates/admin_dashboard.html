@@ -3,6 +3,7 @@
 {% block content %}
 
 <!-- Admin Header -->
+
 <div class="d-flex justify-content-between align-items-center mb-4">
   <div>
     <h2 class="fw-bold mb-1">Admin Dashboard</h2>
@@ -17,6 +18,7 @@
 </div>
 
 <!-- Summary Cards -->
+
 <div class="row g-4">
 
   <div class="col-md-3">
@@ -62,41 +64,51 @@
 </div>
 
 <!-- Quick Actions -->
+
 <div class="mt-5">
 
   <h4 class="fw-bold mb-3">Quick Actions</h4>
 
   <div class="row g-3">
 
-    <div class="col-md-3">
-      <a href="/admin/members" class="btn btn-primary w-100 py-3">
-        Members
-      </a>
-    </div>
 
-    <div class="col-md-3">
-      <a href="/admin/payments" class="btn btn-outline-primary w-100 py-3">
-        Verify Payments
-      </a>
-    </div>
+<div class="col-md-3">
+  <a href="/admin/members" class="btn btn-primary w-100 py-3">
+    Members
+  </a>
+</div>
 
-    <div class="col-md-3">
-      <a href="/announcements" class="btn btn-outline-primary w-100 py-3">
-        Announcements
-      </a>
-    </div>
+<div class="col-md-3">
+  <a href="/admin/payments" class="btn btn-outline-primary w-100 py-3">
+    Verify Payments
+  </a>
+</div>
 
-    <div class="col-md-3">
-      <a href="#" class="btn btn-outline-primary w-100 py-3">
-        Loans
-      </a>
-    </div>
+<div class="col-md-3">
+  <a href="/announcements" class="btn btn-outline-primary w-100 py-3">
+    Announcements
+  </a>
+</div>
+
+<div class="col-md-3">
+  <a href="#" class="btn btn-outline-primary w-100 py-3">
+    Loans
+  </a>
+</div>
+
+<div class="col-md-3">
+  <a href="/meetings" class="btn btn-outline-primary w-100 py-3">
+    Meetings
+  </a>
+</div>
+
 
   </div>
 
 </div>
 
 <!-- Admin Activity -->
+
 <div class="mt-5">
 
   <h4 class="fw-bold mb-3">Admin Activity</h4>
@@ -104,40 +116,43 @@
   <div class="card shadow-sm border-0">
     <div class="card-body">
 
-      <div class="d-flex justify-content-between align-items-center border-bottom py-3">
-        <div>
-          <strong>Payment Verification</strong>
-          <br>
-          <small class="text-muted">
-            No pending payment requests
-          </small>
-        </div>
-        <span class="badge bg-warning text-dark">0 Pending</span>
-      </div>
 
-      <div class="d-flex justify-content-between align-items-center border-bottom py-3">
-        <div>
-          <strong>Member Approvals</strong>
-          <br>
-          <small class="text-muted">
-            New member requests will appear here
-          </small>
-        </div>
-        <span class="badge bg-secondary">0 Pending</span>
-      </div>
-
-      <div class="d-flex justify-content-between align-items-center py-3">
-        <div>
-          <strong>Loan Requests</strong>
-          <br>
-          <small class="text-muted">
-            No new loan requests
-          </small>
-        </div>
-        <span class="badge bg-secondary">0 Pending</span>
-      </div>
-
+  <div class="d-flex justify-content-between align-items-center border-bottom py-3">
+    <div>
+      <strong>Payment Verification</strong>
+      <br>
+      <small class="text-muted">
+        No pending payment requests
+      </small>
     </div>
+    <span class="badge bg-warning text-dark">0 Pending</span>
+  </div>
+
+  <div class="d-flex justify-content-between align-items-center border-bottom py-3">
+    <div>
+      <strong>Member Approvals</strong>
+      <br>
+      <small class="text-muted">
+        New member requests will appear here
+      </small>
+    </div>
+    <span class="badge bg-secondary">0 Pending</span>
+  </div>
+
+  <div class="d-flex justify-content-between align-items-center py-3">
+    <div>
+      <strong>Loan Requests</strong>
+      <br>
+      <small class="text-muted">
+        No new loan requests
+      </small>
+    </div>
+    <span class="badge bg-secondary">0 Pending</span>
+  </div>
+
+</div>
+
+
   </div>
 
 </div>
