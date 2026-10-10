@@ -2,6 +2,7 @@ from flask import Flask, render_template, request, redirect, session, flash
 from werkzeug.security import generate_password_hash, check_password_hash
 from db import get_connection
 from functools import wraps
+import re
 
 app = Flask(__name__)
 app.secret_key = "sangha-secret-key"
@@ -31,11 +32,22 @@ def home():
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "POST":
-        pw = generate_password_hash(request.form["password"])
+        name = request.form.get("name", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+        if len(name) < 2:
+            flash("Please enter your name (at least 2 letters).")
+            return redirect("/register")
+        if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+            flash("Please enter a valid email address.")
+            return redirect("/register")
+        if len(password) < 6:
+            flash("Password must be at least 6 characters.")
+            return redirect("/register")
         db = get_connection(); cur = db.cursor()
         try:
             cur.execute("INSERT INTO users (name,email,password_hash) VALUES (%s,%s,%s)",
-                        (request.form["name"], request.form["email"], pw))
+                        (name, email, generate_password_hash(password)))
             db.commit()
             flash("Registered. Wait for admin approval.")
             return redirect("/login")
@@ -44,10 +56,14 @@ def register():
         finally:
             db.close()
     return render_template("register.html")
-
 @app.route("/login", methods=["GET", "POST"])
 def login():
+    
+    
     if request.method == "POST":
+        if not request.form.get("email", "").strip() or not request.form.get("password", ""):
+                flash("Email and password are required.")
+                return redirect("/login")
         db = get_connection()
         cur = db.cursor(dictionary=True)
         cur.execute("SELECT * FROM users WHERE email=%s", (request.form["email"],))
