@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Meetings</h3>
+{% if session['role'] == 'admin' %}
+<form method="POST" action="/admin/meetings/new" class="card p-3 my-3">
+  <input class="form-control mb-2" name="title" placeholder="Title" maxlength="200" required>
+  <div class="row g-2 mb-2">
+    <div class="col"><input class="form-control" name="meet_date" type="date" required></div>
+    <div class="col"><input class="form-control" name="meet_time" type="time" required></div>
+  </div>
+  <input class="form-control mb-2" name="venue" placeholder="Venue" maxlength="200" required>
+  <textarea class="form-control mb-2" name="agenda" rows="2" placeholder="Agenda" required></textarea>
+  <input class="form-control mb-2" name="link" placeholder="Online link (optional, https://...)" maxlength="300">
+  <button class="btn btn-primary">Schedule Meeting</button>
+</form>
+{% endif %}
+{% for m in rows %}
+<div class="card mb-2"><div class="card-body">
+  <h5>{{ m.title }}</h5>
+  <p class="mb-1">📅 {{ m.meet_date.strftime('%d %b %Y') }} &nbsp; 🕒 {{ m.time_text }}</p>
+  <p class="mb-1">📍 {{ m.venue }}</p>
+  <p class="mb-1">{{ m.agenda }}</p>
+  {% if m.link %}<a href="{{ m.link }}" target="_blank" rel="noopener">Join online</a>{% endif %}
+</div></div>
+{% else %}<p class="text-muted mt-3">No meetings scheduled.</p>{% endfor %}
+{% endblock %}
