@@ -159,5 +159,12 @@ try:
     app.register_blueprint(face_bp)
 except ImportError as e:
     print("face_routes not loaded:", e)
+try:
+    from loan_routes import loan_bp
+    app.register_blueprint(loan_bp)
+except ImportError as e:
+    print("loan_routes not loaded:", e)    
+    
 if __name__ == "__main__":
     app.run(debug=True)
+
