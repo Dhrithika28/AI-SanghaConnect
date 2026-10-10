@@ -51,30 +51,42 @@
 
   <div class="row g-3">
 
+    <!-- Pay Contribution -->
     <div class="col-md-4">
       <a href="/contributions" class="btn btn-primary w-100 py-3">
         Pay Contribution
       </a>
     </div>
 
+    <!-- My Loans -->
     <div class="col-md-4">
-      <a href="#" class="btn btn-outline-primary w-100 py-3">
+      <a href="/loans" class="btn btn-outline-primary w-100 py-3">
         My Loans
       </a>
     </div>
 
+    <!-- Apply for a Loan -->
+    <div class="col-md-4">
+      <a href="/loans/apply" class="btn btn-primary w-100 py-3">
+        Apply for a Loan
+      </a>
+    </div>
+
+    <!-- Announcements -->
     <div class="col-md-4">
       <a href="/announcements" class="btn btn-outline-primary w-100 py-3">
         Announcements
       </a>
     </div>
 
+    <!-- Payment History -->
     <div class="col-md-4">
       <a href="/payments" class="btn btn-outline-primary w-100 py-3">
         Payment History
       </a>
     </div>
 
+    <!-- Face Registration -->
     <div class="col-md-4">
       <a href="/face/register" class="btn btn-outline-primary w-100 py-3">
         Register Face
@@ -93,6 +105,7 @@
   <div class="card shadow-sm border-0">
     <div class="card-body">
 
+      <!-- Contribution Activity -->
       <div class="d-flex justify-content-between align-items-center border-bottom py-3">
         <div>
           <strong>Monthly Contribution</strong>
@@ -102,6 +115,7 @@
         <span class="badge bg-warning text-dark">Pending</span>
       </div>
 
+      <!-- Loan Activity -->
       <div class="d-flex justify-content-between align-items-center py-3">
         <div>
           <strong>Loan Activity</strong>
@@ -117,3 +131,4 @@
 </div>
 
 {% endblock %}
+```

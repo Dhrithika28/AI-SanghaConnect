@@ -58,8 +58,6 @@ def register():
     return render_template("register.html")
 @app.route("/login", methods=["GET", "POST"])
 def login():
-    
-    
     if request.method == "POST":
         if not request.form.get("email", "").strip() or not request.form.get("password", ""):
                 flash("Email and password are required.")
@@ -176,14 +174,22 @@ try:
 except ImportError as e:
     print("face_routes not loaded:", e)
 try:
+
     from meeting_routes import meeting_bp
     app.register_blueprint(meeting_bp)
 except ImportError as e:
     print("meeting_routes not loaded:", e)
 try:
+
+
     from loan_routes import loan_bp
     app.register_blueprint(loan_bp)
 except ImportError as e:
     print("loan_routes not loaded:", e)
+
+
 if __name__ == "__main__":
     app.run(debug=True)
+if __name__ == "__main__":
+    app.run(debug=True)
+
