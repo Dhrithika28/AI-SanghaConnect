@@ -44,9 +44,9 @@ def my_loans():
             (session["user_id"],)
         )
 
-        rows = cur.fetchall()
+        r = cur.fetchall()
 
-        return render_template("my_loans.html", rows=rows)
+        return render_template("my_loans.html", r=r)
 
     finally:
         db.close()
@@ -113,6 +113,7 @@ def apply_loan():
     return render_template("apply_loan.html")
 
 
+
 @loan_bp.route("/admin/loans")
 def admin_loans():
     auth = admin_only()
@@ -124,18 +125,30 @@ def admin_loans():
     try:
         cur = db.cursor(dictionary=True)
 
-        cur.execute(
-            """
-            SELECT loans.id, loans.member_id, users.name,
-                   loans.amount, loans.purpose, loans.months,
-                   loans.status
-            FROM loans
-            JOIN users ON users.id = loans.member_id
-            ORDER BY loans.id DESC
-            """
-        )
+        cur.execute("""
+            SELECT
+                l.id,
+                l.member_id,
+                u.name,
+                l.amount,
+                l.purpose,
+                l.months,
+                l.status,
+                COALESCE(
+                    (SELECT SUM(p.amount)
+                     FROM repayments p
+                     WHERE p.loan_id = l.id),
+                    0
+                ) AS repaid
+            FROM loans l
+            JOIN users u ON u.id = l.member_id
+            ORDER BY l.id DESC
+        """)
 
         rows = cur.fetchall()
+
+        for loan in rows:
+            loan["balance"] = loan["amount"] - loan["repaid"]
 
         return render_template("admin_loans.html", rows=rows)
 
@@ -143,58 +156,8 @@ def admin_loans():
         db.close()
 
 
-@loan_bp.route("/admin/loans/<int:loan_id>/<action>", methods=["POST"])
-def loan_action(loan_id, action):
-    auth = admin_only()
-    if auth:
-        return auth
 
-    if action not in ("approve", "reject"):
-        return "Invalid action", 400
 
-    new_status = "Approved" if action == "approve" else "Rejected"
-
-    db = get_connection()
-
-    try:
-        cur = db.cursor()
-
-        cur.execute(
-            """
-            UPDATE loans
-            SET status = %s
-            WHERE id = %s AND status = 'Pending'
-            """,
-            (new_status, loan_id)
-        )
-
-        if cur.rowcount == 0:
-            db.rollback()
-            flash("Loan not found or already reviewed.")
-        else:
-            db.commit()
-            flash("Loan " + new_status.lower() + " successfully.")
-
-    except Exception:
-        db.rollback()
-        flash("Unable to update the loan status.")
-
-    finally:
-        db.close()
-
-    return redirect("/admin/loans")
-@loan_bp.route("/admin/loans")
-def admin_loans():
-    r = admin_only()
-    if r: return r
-    db = get_connection(); cur = db.cursor(dictionary=True)
-    cur.execute("SELECT l.id, u.name, l.amount, l.months, l.purpose, l.status, "
-                "COALESCE((SELECT SUM(p.amount) FROM repayments p WHERE p.loan_id=l.id),0) AS repaid "
-                "FROM loans l JOIN users u ON u.id=l.member_id ORDER BY l.id DESC")
-    rows = cur.fetchall(); db.close()
-    for x in rows:
-        x["balance"] = x["amount"] - x["repaid"]
-    return render_template("admin_loans.html", rows=rows)
 
 @loan_bp.route("/admin/loans/<int:lid>/decide/<action>", methods=["POST"])
 def loan_decision(lid, action):
