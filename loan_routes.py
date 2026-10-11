@@ -1,5 +1,7 @@
+from decimal import Decimal, InvalidOperation
 from flask import Blueprint, render_template, redirect, session, flash, request
 from db import get_connection
+from activity import log_activity
 
 loan_bp = Blueprint("loan", __name__)
 
@@ -180,4 +182,59 @@ def loan_action(loan_id, action):
     finally:
         db.close()
 
+    return redirect("/admin/loans")
+@loan_bp.route("/admin/loans")
+def admin_loans():
+    r = admin_only()
+    if r: return r
+    db = get_connection(); cur = db.cursor(dictionary=True)
+    cur.execute("SELECT l.id, u.name, l.amount, l.months, l.purpose, l.status, "
+                "COALESCE((SELECT SUM(p.amount) FROM repayments p WHERE p.loan_id=l.id),0) AS repaid "
+                "FROM loans l JOIN users u ON u.id=l.member_id ORDER BY l.id DESC")
+    rows = cur.fetchall(); db.close()
+    for x in rows:
+        x["balance"] = x["amount"] - x["repaid"]
+    return render_template("admin_loans.html", rows=rows)
+
+@loan_bp.route("/admin/loans/<int:lid>/decide/<action>", methods=["POST"])
+def loan_decision(lid, action):
+    r = admin_only()
+    if r: return r
+    if action not in ("approve", "reject"):
+        return "Invalid action", 400
+    new = "Approved" if action == "approve" else "Rejected"
+    db = get_connection(); cur = db.cursor()
+    cur.execute("UPDATE loans SET status=%s WHERE id=%s AND status='Pending'", (new, lid))
+    changed = cur.rowcount
+    db.commit(); db.close()
+    if changed:
+        log_activity(session["user_id"], "Loan %d %s" % (lid, new.lower()))
+        flash("Loan " + new.lower() + ".")
+    else:
+        flash("Loan not found or already decided.")
+    return redirect("/admin/loans")
+
+@loan_bp.route("/admin/loans/<int:lid>/repay", methods=["POST"])
+def loan_repay(lid):
+    r = admin_only()
+    if r: return r
+    try:
+        amt = Decimal(request.form.get("amount", "").strip())
+    except InvalidOperation:
+        flash("Enter a valid repayment amount.")
+        return redirect("/admin/loans")
+    db = get_connection(); cur = db.cursor(dictionary=True)
+    cur.execute("SELECT amount, status FROM loans WHERE id=%s", (lid,))
+    loan = cur.fetchone()
+    if not loan or loan["status"] != "Approved":
+        db.close(); flash("Only approved loans can be repaid."); return redirect("/admin/loans")
+    cur.execute("SELECT COALESCE(SUM(amount),0) AS repaid FROM repayments WHERE loan_id=%s", (lid,))
+    balance = loan["amount"] - cur.fetchone()["repaid"]
+    if amt <= 0 or amt > balance:
+        db.close(); flash("Amount must be more than 0 and not above the balance (Rs %s)." % balance)
+        return redirect("/admin/loans")
+    cur.execute("INSERT INTO repayments (loan_id, amount, paid_on) VALUES (%s,%s,CURDATE())", (lid, amt))
+    db.commit(); db.close()
+    log_activity(session["user_id"], "Repayment Rs %s on loan %d" % (amt, lid))
+    flash("Repayment recorded.")
     return redirect("/admin/loans")

@@ -3,6 +3,7 @@ from datetime import date
 from flask import Blueprint, render_template, redirect, session, flash, request
 from db import get_connection
 from models.contributions import generate_monthly_records
+from activity import log_activity
 
 payment_bp = Blueprint("payment", __name__)
 def admin_only():
@@ -194,6 +195,7 @@ def payment_action(pid, action):
 
     db.commit()
     db.close()
+    log_activity(session["user_id"], "Payment %d %s" % (pid, new.lower()))
 
     flash("Payment " + new.lower() + ".")
     return redirect("/admin/payments")
