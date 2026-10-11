@@ -1,9 +1,10 @@
-from flask import Flask, render_template, request, redirect, session, flash
+from flask import Flask, render_template, request, redirect, session, flash, abort
 from werkzeug.security import generate_password_hash, check_password_hash
 from db import get_connection
 from functools import wraps
 import re
 from activity import log_activity
+from stats import get_admin_stats, get_member_stats
 
 app = Flask(__name__)
 app.secret_key = "sangha-secret-key"
@@ -22,7 +23,7 @@ def admin_required(f):
         if "user_id" not in session:
             return redirect("/login")
         if session.get("role") != "admin":
-            return "Access denied. Admins only.", 403
+            abort(403)
         return f(*args, **kwargs)
     return wrapper
 
@@ -100,16 +101,13 @@ def dashboard():
 @app.route("/member/dashboard")
 @login_required
 def member_dashboard():
-    return render_template("member_dashboard.html")
+    return render_template("member_dashboard.html",
+                           stats=get_member_stats(session["user_id"]))
 
 @app.route("/admin/dashboard")
 @admin_required
 def admin_dashboard():
-    return render_template("admin_dashboard.html")
-def dashboard():
-    if "user_id" not in session:
-        return redirect("/login")
-    return "Welcome " + session["name"]
+    return render_template("admin_dashboard.html", stats=get_admin_stats())
 
 @app.route("/logout")
 def logout():
@@ -138,9 +136,7 @@ def member_action(user_id, action):
     log_activity(session["user_id"], "%s member id %d" % (action, user_id))
     flash("Member updated.")
     return redirect("/admin/members")
-def logout():
-    session.clear()
-    return redirect("/login")
+
 @app.route("/announcements")
 @login_required
 def announcements():
@@ -165,6 +161,43 @@ def post_announcement():
     db.commit(); db.close()
     flash("Announcement posted.")
     return redirect("/announcements")
+@app.errorhandler(404)
+def not_found(e):
+    return render_template("404.html"), 404
+
+@app.errorhandler(403)
+def forbidden(e):
+    return render_template("403.html"), 403
+
+@app.route("/change-password", methods=["GET", "POST"])
+@login_required
+def change_password():
+    if request.method == "POST":
+        current = request.form.get("current", "")
+        new = request.form.get("new", "")
+        confirm = request.form.get("confirm", "")
+        db = get_connection(); cur = db.cursor(dictionary=True)
+        cur.execute("SELECT password_hash FROM users WHERE id=%s", (session["user_id"],))
+        user = cur.fetchone()
+        if not user or not check_password_hash(user["password_hash"], current):
+            db.close(); flash("Current password is wrong.")
+            return redirect("/change-password")
+        if len(new) < 6:
+            db.close(); flash("New password must be at least 6 characters.")
+            return redirect("/change-password")
+        if new != confirm:
+            db.close(); flash("New passwords do not match.")
+            return redirect("/change-password")
+        if new == current:
+            db.close(); flash("New password must be different.")
+            return redirect("/change-password")
+        cur.execute("UPDATE users SET password_hash=%s WHERE id=%s",
+                    (generate_password_hash(new), session["user_id"]))
+        db.commit(); db.close()
+        log_activity(session["user_id"], "Changed password")
+        flash("Password changed.")
+        return redirect("/dashboard")
+    return render_template("change_password.html")
 try:
     from payment_routes import payment_bp
     app.register_blueprint(payment_bp)
