@@ -1,6 +1,7 @@
 import base64, json
 from flask import Blueprint, render_template, request, redirect, session, jsonify
 from db import get_connection
+from activity import log_activity
 
 face_bp = Blueprint("face", __name__)
 
@@ -45,6 +46,7 @@ def finish_login():
     session["user_id"] = session.pop("pending_id")
     session["role"] = session.pop("pending_role")
     session["name"] = session.pop("pending_name")
+    log_activity(session["user_id"], "Logged in (face step)")
 
 def cosine_distance(a, b):
     a = np.array(a, dtype=float); b = np.array(b, dtype=float)

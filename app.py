@@ -3,6 +3,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from db import get_connection
 from functools import wraps
 import re
+from activity import log_activity
 
 app = Flask(__name__)
 app.secret_key = "sangha-secret-key"
@@ -81,6 +82,7 @@ def login():
             session["user_id"] = user["id"]
             session["role"] = user["role"]
             session["name"] = user["name"]
+            log_activity(user["id"], "Logged in")
             return redirect("/dashboard")
 
     flash("Wrong email or password")
@@ -133,6 +135,7 @@ def member_action(user_id, action):
     db = get_connection(); cur = db.cursor()
     cur.execute("UPDATE users SET status=%s WHERE id=%s", (status_map[action], user_id))
     db.commit(); db.close()
+    log_activity(session["user_id"], "%s member id %d" % (action, user_id))
     flash("Member updated.")
     return redirect("/admin/members")
 def logout():
