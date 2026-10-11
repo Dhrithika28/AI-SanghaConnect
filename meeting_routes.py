@@ -3,6 +3,13 @@ from datetime import datetime
 from flask import Blueprint, render_template, redirect, session, flash, request
 from db import get_connection
 
+def admin_only():
+    if "user_id" not in session:
+        return redirect("/login")
+    if session.get("role") != "admin":
+        return "Access denied. Admins only.", 403
+    return None
+
 meeting_bp = Blueprint("meeting", __name__)
 
 def fmt_time(t):
@@ -18,8 +25,8 @@ def meetings():
         flash("Please log in first.")
         return redirect("/login")
     db = get_connection(); cur = db.cursor(dictionary=True)
-    cur.execute("SELECT id, title, meet_date, meet_time, venue, agenda, link "
-                "FROM meetings ORDER BY meet_date DESC, meet_time DESC")
+    cur.execute("SELECT id, title, meet_date, meet_time, venue, agenda, link, minutes "
+            "FROM meetings ORDER BY meet_date DESC, meet_time DESC")
     rows = cur.fetchall(); db.close()
     for r in rows:
         r["time_text"] = fmt_time(r["meet_time"])
@@ -58,3 +65,39 @@ def new_meeting():
     db.commit(); db.close()
     flash("Meeting scheduled.")
     return redirect("/meetings")
+
+@meeting_bp.route("/admin/meetings/<int:mid>")
+def meeting_detail(mid):
+    r = admin_only()
+    if r: return r
+    db = get_connection(); cur = db.cursor(dictionary=True)
+    cur.execute("SELECT id, title, meet_date, minutes FROM meetings WHERE id=%s", (mid,))
+    meeting = cur.fetchone()
+    if not meeting:
+        db.close(); flash("Meeting not found."); return redirect("/meetings")
+    cur.execute("SELECT u.id, u.name, COALESCE(a.present,0) AS present FROM users u "
+                "LEFT JOIN attendance a ON a.member_id=u.id AND a.meeting_id=%s "
+                "WHERE u.status='active' ORDER BY u.name", (mid,))
+    members = cur.fetchall(); db.close()
+    return render_template("meeting_detail.html", meeting=meeting, members=members)
+
+@meeting_bp.route("/admin/meetings/<int:mid>/save", methods=["POST"])
+def meeting_save(mid):
+    r = admin_only()
+    if r: return r
+    minutes = request.form.get("minutes", "").strip()
+    present_ids = set(request.form.getlist("present"))
+    db = get_connection(); cur = db.cursor(dictionary=True)
+    cur.execute("SELECT id FROM meetings WHERE id=%s", (mid,))
+    if not cur.fetchone():
+        db.close(); flash("Meeting not found."); return redirect("/meetings")
+    cur.execute("UPDATE meetings SET minutes=%s WHERE id=%s", (minutes or None, mid))
+    cur.execute("SELECT id FROM users WHERE status='active'")
+    for u in cur.fetchall():
+        cur.execute("INSERT INTO attendance (meeting_id, member_id, present) VALUES (%s,%s,%s) "
+                    "ON DUPLICATE KEY UPDATE present=%s",
+                    (mid, u["id"], 1 if str(u["id"]) in present_ids else 0,
+                     1 if str(u["id"]) in present_ids else 0))
+    db.commit(); db.close()
+    flash("Minutes and attendance saved.")
+    return redirect("/admin/meetings/%d" % mid)

@@ -20,6 +20,9 @@
   <p class="mb-1">📅 {{ m.meet_date.strftime('%d %b %Y') }} &nbsp; 🕒 {{ m.time_text }}</p>
   <p class="mb-1">📍 {{ m.venue }}</p>
   <p class="mb-1">{{ m.agenda }}</p>
+  {% if m.minutes %}<p class="mb-1" style="white-space:pre-line"><strong>Minutes:</strong> {{ m.minutes }}</p>{% endif %}
+  {% if session['role'] == 'admin' %}<a href="/admin/meetings/{{ m.id }}" class="btn btn-sm btn-outline-primary mt-1">Minutes and attendance</a>{% endif %}
+  
   {% if m.link %}<a href="{{ m.link }}" target="_blank" rel="noopener">Join online</a>{% endif %}
 </div></div>
 {% else %}<p class="text-muted mt-3">No meetings scheduled.</p>{% endfor %}

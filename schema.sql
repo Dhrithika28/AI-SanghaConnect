@@ -23,3 +23,8 @@ CREATE TABLE IF NOT EXISTS payments (id INT AUTO_INCREMENT PRIMARY KEY, contribu
 CREATE TABLE IF NOT EXISTS loans (id INT AUTO_INCREMENT PRIMARY KEY, member_id INT, amount DECIMAL(10,2), purpose VARCHAR(200), months INT, status ENUM('Pending','Approved','Rejected') DEFAULT 'Pending');
 
 CREATE TABLE IF NOT EXISTS repayments (id INT AUTO_INCREMENT PRIMARY KEY, loan_id INT, amount DECIMAL(10,2), paid_on DATE);
+
+CREATE TABLE IF NOT EXISTS attendance (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  meeting_id INT, member_id INT, present TINYINT DEFAULT 0,
+  UNIQUE KEY uq_att (meeting_id, member_id));
