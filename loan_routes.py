@@ -25,31 +25,21 @@ def admin_only():
 
 @loan_bp.route("/loans")
 def my_loans():
-    auth = login_required_for_loan()
-    if auth:
-        return auth
+    if "user_id" not in session:
+        flash("Please log in first.")
+        return redirect("/login")
+    db = get_connection(); cur = db.cursor(dictionary=True)
+    cur.execute("SELECT l.id, l.amount, l.purpose, l.months, l.status, "
+                "COALESCE((SELECT SUM(p.amount) FROM repayments p WHERE p.loan_id=l.id),0) AS repaid "
+                "FROM loans l WHERE l.member_id=%s ORDER BY l.id DESC", (session["user_id"],))
+    rows = cur.fetchall(); db.close()
+    total_balance = 0
+    for r in rows:
+        r["balance"] = (r["amount"] - r["repaid"]) if r["status"] == "Approved" else 0
+        total_balance += r["balance"]
+    return render_template("my_loans.html", rows=rows, total_balance=total_balance)
 
-    db = get_connection()
-
-    try:
-        cur = db.cursor(dictionary=True)
-
-        cur.execute(
-            """
-            SELECT id, amount, purpose, months, status
-            FROM loans
-            WHERE member_id = %s
-            ORDER BY id DESC
-            """,
-            (session["user_id"],)
-        )
-
-        r = cur.fetchall()
-
-        return render_template("my_loans.html", r=r)
-
-    finally:
-        db.close()
+    
 
 
 @loan_bp.route("/loans/apply", methods=["GET", "POST"])
