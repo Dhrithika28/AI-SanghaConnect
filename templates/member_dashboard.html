@@ -1,6 +1,15 @@
 {% extends "base.html" %}
 
 {% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-12 col-md-4"><div class="card text-center p-3 h-100">
+    <h6 class="text-muted">{{ stats.month }}</h6>
+    <h3 class="{% if stats.this_month == 'Paid' %}text-success{% else %}text-warning{% endif %}">{{ stats.this_month }}</h3></div></div>
+  <div class="col-6 col-md-4"><div class="card text-center p-3 h-100">
+    <h6 class="text-muted">Total Paid</h6><h3>₹{{ stats.total_paid }}</h3></div></div>
+  <div class="col-6 col-md-4"><div class="card text-center p-3 h-100">
+    <h6 class="text-muted">Loan Balance</h6><h3>₹{{ stats.loan_balance }}</h3></div></div>
+</div>
 
 <div class="d-flex justify-content-between align-items-center mb-4">
   <div>
@@ -10,39 +19,7 @@
 </div>
 
 <!-- Summary Cards -->
-<div class="row g-4">
 
-  <div class="col-md-4">
-    <div class="card shadow-sm border-0 h-100">
-      <div class="card-body p-4">
-        <p class="text-muted mb-2">This Month</p>
-        <h3 class="fw-bold">Pending</h3>
-        <small class="text-muted">Contribution status</small>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-md-4">
-    <div class="card shadow-sm border-0 h-100">
-      <div class="card-body p-4">
-        <p class="text-muted mb-2">Total Paid</p>
-        <h3 class="fw-bold">₹0</h3>
-        <small class="text-muted">Total contributions</small>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-md-4">
-    <div class="card shadow-sm border-0 h-100">
-      <div class="card-body p-4">
-        <p class="text-muted mb-2">Loan Balance</p>
-        <h3 class="fw-bold">₹0</h3>
-        <small class="text-muted">Outstanding amount</small>
-      </div>
-    </div>
-  </div>
-
-</div>
 
 <!-- Quick Actions -->
 <div class="mt-5">
@@ -78,6 +55,7 @@
         Announcement
       </a>
       <a class="btn btn-primary btn-lg w-100 py-3" href="/meetings">Meetings</a>
+      <a class="btn btn-outline-primary" href="/change-password">Change Password</a>
     </div>
 
     <!-- Payment History -->

@@ -1,6 +1,20 @@
 {% extends "base.html" %}
 
 {% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card text-center p-3 h-100">
+    <h6 class="text-muted">Active Members</h6><h3>{{ stats.total_members }}</h3></div></div>
+  <div class="col-6 col-md-3"><div class="card text-center p-3 h-100">
+    <h6 class="text-muted">Collected ({{ stats.month }})</h6><h3>₹{{ stats.collected }}</h3></div></div>
+  <div class="col-6 col-md-3"><div class="card text-center p-3 h-100">
+    <h6 class="text-muted">Pending Payments</h6><h3>{{ stats.pending_payments }}</h3></div></div>
+  <div class="col-6 col-md-3"><div class="card text-center p-3 h-100">
+    <h6 class="text-muted">Active Loans</h6><h3>{{ stats.active_loans }}</h3></div></div>
+</div>
+{% if stats.pending_members %}
+<div class="alert alert-warning">{{ stats.pending_members }} member(s) waiting for approval.
+  <a href="/admin/members">Review</a></div>
+{% endif %}
 
 <!-- Admin Header -->
 
@@ -19,49 +33,7 @@
 
 <!-- Summary Cards -->
 
-<div class="row g-4">
 
-  <div class="col-md-3">
-    <div class="card shadow-sm border-0 h-100">
-      <div class="card-body p-4">
-        <p class="text-muted mb-2">Total Members</p>
-        <h3 class="fw-bold">0</h3>
-        <small class="text-muted">Registered members</small>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-md-3">
-    <div class="card shadow-sm border-0 h-100">
-      <div class="card-body p-4">
-        <p class="text-muted mb-2">Collected This Month</p>
-        <h3 class="fw-bold">₹0</h3>
-        <small class="text-muted">Monthly contributions</small>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-md-3">
-    <div class="card shadow-sm border-0 h-100">
-      <div class="card-body p-4">
-        <p class="text-muted mb-2">Pending Payments</p>
-        <h3 class="fw-bold">0</h3>
-        <small class="text-muted">Awaiting verification</small>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-md-3">
-    <div class="card shadow-sm border-0 h-100">
-      <div class="card-body p-4">
-        <p class="text-muted mb-2">Active Loans</p>
-        <h3 class="fw-bold">0</h3>
-        <small class="text-muted">Currently active</small>
-      </div>
-    </div>
-  </div>
-
-</div>
 
 <!-- Quick Actions -->
 
