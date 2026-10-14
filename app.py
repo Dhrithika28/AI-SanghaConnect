@@ -223,6 +223,17 @@ try:
 except ImportError as e:
     print("loan_routes not loaded:", e)
 
+try:
+    from report_routes import report_bp
+    app.register_blueprint(report_bp)
+except ImportError as e:
+    print("report_routes not loaded:", e)
+
+try:
+    from chart_routes import chart_bp
+    app.register_blueprint(chart_bp)
+except ImportError as e:
+    print("chart_routes not loaded:", e)
 
 if __name__ == "__main__":
     app.run(debug=True)
