@@ -12,6 +12,7 @@
         <th>UTR</th>
         <th>Status</th>
         <th>Submitted</th>
+        <th>Receipt</th>
       </tr>
     </thead>
 
@@ -33,11 +34,22 @@
         </td>
 
         <td>{{ r.submitted_at.strftime('%d %b %Y') }}</td>
+
+        <!-- PDF Receipt Download Button -->
+        <td>
+          {% if r.status == 'Verified' %}
+            <a class="btn btn-sm btn-outline-primary"
+               href="/receipt/{{ r.id }}">
+              Download
+            </a>
+          {% endif %}
+        </td>
+
       </tr>
 
       {% else %}
       <tr>
-        <td colspan="5" class="text-center">
+        <td colspan="6" class="text-center">
           No payments yet.
         </td>
       </tr>
