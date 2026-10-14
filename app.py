@@ -58,6 +58,15 @@ def register():
         finally:
             db.close()
     return render_template("register.html")
+@app.route("/admin/activity")
+@admin_required
+def activity_page():
+    db = get_connection(); cur = db.cursor(dictionary=True)
+    cur.execute("SELECT a.id, COALESCE(u.name,'Unknown') AS name, a.action, a.created_at "
+                "FROM activity_log a LEFT JOIN users u ON u.id=a.user_id "
+                "ORDER BY a.id DESC LIMIT 200")
+    rows = cur.fetchall(); db.close()
+    return render_template("activity.html", rows=rows)
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
