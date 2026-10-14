@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Reports</h3>
+<div class="table-responsive"><table class="table mt-3" style="max-width:600px">
+<thead><tr><th>Report</th><th>PDF</th><th>Excel</th></tr></thead>
+<tbody>
+<tr><td>Collections (this month)</td>
+<td><a class="btn btn-sm btn-danger" href="/admin/reports/collections/pdf">PDF</a></td>
+<td><a class="btn btn-sm btn-success" href="/admin/reports/collections/xlsx">Excel</a></td></tr>
+<tr><td>Pending dues</td>
+<td><a class="btn btn-sm btn-danger" href="/admin/reports/pending/pdf">PDF</a></td>
+<td><a class="btn btn-sm btn-success" href="/admin/reports/pending/xlsx">Excel</a></td></tr>
+<tr><td>Loans and balances</td>
+<td><a class="btn btn-sm btn-danger" href="/admin/reports/loans/pdf">PDF</a></td>
+<td><a class="btn btn-sm btn-success" href="/admin/reports/loans/xlsx">Excel</a></td></tr>
+</tbody></table></div>
+{% endblock %}
