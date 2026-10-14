@@ -5,6 +5,11 @@ from db import get_connection
 from models.contributions import generate_monthly_records
 from activity import log_activity
 
+import io
+from flask import send_file, abort
+from reportlab.lib.pagesizes import A5
+from reportlab.pdfgen import canvas
+
 payment_bp = Blueprint("payment", __name__)
 def admin_only():
     if "user_id" not in session:
@@ -120,12 +125,12 @@ def payment_history():
     cur = db.cursor(dictionary=True)
 
     cur.execute(
-        "SELECT c.month, c.amount, p.utr, p.status, p.submitted_at "
-        "FROM payments p JOIN contributions c "
-        "ON c.id=p.contribution_id "
-        "WHERE p.member_id=%s ORDER BY p.id DESC",
-        (session["user_id"],)
-    )
+    "SELECT p.id, c.month, c.amount, p.utr, p.status, p.submitted_at "
+    "FROM payments p JOIN contributions c "
+    "ON c.id=p.contribution_id "
+    "WHERE p.member_id=%s ORDER BY p.id DESC",
+    (session["user_id"],)
+)
 
     rows = cur.fetchall()
     db.close()
@@ -199,3 +204,84 @@ def payment_action(pid, action):
 
     flash("Payment " + new.lower() + ".")
     return redirect("/admin/payments")
+@payment_bp.route("/receipt/<int:pid>")
+def receipt(pid):
+    if "user_id" not in session:
+        return redirect("/login")
+
+    db = get_connection()
+    cur = db.cursor(dictionary=True)
+
+    cur.execute(
+        "SELECT p.id, p.utr, p.status, p.submitted_at, "
+        "p.member_id, u.name, c.month, c.amount "
+        "FROM payments p "
+        "JOIN users u ON u.id=p.member_id "
+        "JOIN contributions c ON c.id=p.contribution_id "
+        "WHERE p.id=%s",
+        (pid,)
+    )
+
+    p = cur.fetchone()
+    db.close()
+
+    if not p:
+        abort(404)
+
+    if p["member_id"] != session["user_id"] and session.get("role") != "admin":
+        abort(403)
+
+    if p["status"] != "Verified":
+        flash("Receipt is available only after the payment is verified.")
+        return redirect("/payments")
+
+    buf = io.BytesIO()
+
+    w, h = A5
+    c = canvas.Canvas(buf, pagesize=A5)
+
+    c.setFont("Helvetica-Bold", 16)
+    c.drawCentredString(w / 2, h - 50, "AI SanghaConnect")
+
+    c.setFont("Helvetica", 11)
+    c.drawCentredString(w / 2, h - 70, "Payment Receipt")
+
+    c.line(40, h - 82, w - 40, h - 82)
+
+    lines = [
+        ("Receipt No", "SC-%05d" % p["id"]),
+        ("Member", p["name"]),
+        ("Month", p["month"]),
+        ("Amount", "Rs. %.2f" % p["amount"]),
+        ("UTR", p["utr"]),
+        ("Submitted", p["submitted_at"].strftime("%d %b %Y")),
+        ("Status", "Verified"),
+    ]
+
+    y = h - 115
+
+    for label, value in lines:
+        c.setFont("Helvetica-Bold", 11)
+        c.drawString(50, y, label + ":")
+
+        c.setFont("Helvetica", 11)
+        c.drawString(150, y, str(value))
+
+        y -= 24
+
+    c.setFont("Helvetica-Oblique", 9)
+    c.drawCentredString(
+        w / 2,
+        50,
+        "This is a computer-generated receipt."
+    )
+
+    c.save()
+    buf.seek(0)
+
+    return send_file(
+        buf,
+        mimetype="application/pdf",
+        as_attachment=True,
+        download_name="receipt_%d.pdf" % pid
+    )
