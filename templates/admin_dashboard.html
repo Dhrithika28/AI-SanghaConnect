@@ -60,6 +60,12 @@
   <a href="/announcements" class="btn btn-outline-primary w-100 py-3">
     Announcements
   </a>
+  <a class="btn btn-outline-primary" href="/admin/activity">
+    Activity Log
+  </a>
+  <a class="btn btn-outline-primary" href="/admin/reports">
+    Reports
+  </a>
 </div>
 
 <div class="col-md-3">
@@ -132,5 +138,70 @@
   </div>
 
 </div>
+<!-- Dashboard Charts -->
+<div class="row g-3 mt-2">
+
+  <!-- Bar Chart -->
+  <div class="col-12 col-md-8">
+    <div class="card p-3">
+      <h6>Monthly Collection (₹)</h6>
+      <canvas id="barChart" height="140"></canvas>
+    </div>
+  </div>
+
+  <!-- Pie Chart -->
+  <div class="col-12 col-md-4">
+    <div class="card p-3">
+      <h6>This Month: Paid vs Pending</h6>
+      <canvas id="pieChart" height="200"></canvas>
+    </div>
+  </div>
+
+</div>
+
+<!-- Chart.js Library -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<script>
+fetch("/admin/chart-data")
+  .then(r => r.json())
+  .then(d => {
+
+    // Monthly Collection Bar Chart
+    new Chart(document.getElementById("barChart"), {
+      type: "bar",
+      data: {
+        labels: d.months,
+        datasets: [{
+          label: "Collected (₹)",
+          data: d.collected,
+          backgroundColor: "#0d6efd"
+        }]
+      },
+      options: {
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          y: { beginAtZero: true }
+        }
+      }
+    });
+
+    // Paid vs Pending Pie Chart
+    new Chart(document.getElementById("pieChart"), {
+      type: "pie",
+      data: {
+        labels: ["Paid", "Pending"],
+        datasets: [{
+          data: [d.paid, d.pending],
+          backgroundColor: ["#198754", "#ffc107"]
+        }]
+      }
+    });
+
+  })
+  .catch(() => {});
+</script>
 
 {% endblock %}
