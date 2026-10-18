@@ -18,7 +18,7 @@ def admin_only():
         return redirect("/login")
 
     if session.get("role") != "admin":
-        return "Access denied. Admins only.", 403
+        abort(403)
 
     return None
 

@@ -15,7 +15,7 @@ def admin_only():
     if "user_id" not in session:
         return redirect("/login")
     if session.get("role") != "admin":
-        return "Access denied. Admins only.", 403
+        abort(403)
     return None
 
 @payment_bp.route("/contributions")

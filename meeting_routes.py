@@ -7,7 +7,7 @@ def admin_only():
     if "user_id" not in session:
         return redirect("/login")
     if session.get("role") != "admin":
-        return "Access denied. Admins only.", 403
+        abort(403)
     return None
 
 meeting_bp = Blueprint("meeting", __name__)
@@ -37,7 +37,7 @@ def new_meeting():
     if "user_id" not in session:
         return redirect("/login")
     if session.get("role") != "admin":
-        return "Access denied. Admins only.", 403
+        abort(403)
     title = request.form.get("title", "").strip()
     date_s = request.form.get("meet_date", "").strip()
     time_s = request.form.get("meet_time", "").strip()

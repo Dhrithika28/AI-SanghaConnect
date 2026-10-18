@@ -37,11 +37,14 @@ def register():
         name = request.form.get("name", "").strip()
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
-        if len(name) < 2:
-            flash("Please enter your name (at least 2 letters).")
+        if len(name) < 2 or len(name) > 100:
+            flash("Name must be 2 to 100 characters.")
             return redirect("/register")
         if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
             flash("Please enter a valid email address.")
+            return redirect("/register")
+        if len(email) > 100:
+            flash("Email is too long.")
             return redirect("/register")
         if len(password) < 6:
             flash("Password must be at least 6 characters.")
