@@ -1,113 +1,176 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="row g-3 mb-4">
-  <div class="col-12 col-md-4"><div class="card text-center p-3 h-100">
-    <h6 class="text-muted">{{ stats.month }}</h6>
-    <h3 class="{% if stats.this_month == 'Paid' %}text-success{% else %}text-warning{% endif %}">{{ stats.this_month }}</h3></div></div>
-  <div class="col-6 col-md-4"><div class="card text-center p-3 h-100">
-    <h6 class="text-muted">Total Paid</h6><h3>₹{{ stats.total_paid }}</h3></div></div>
-  <div class="col-6 col-md-4"><div class="card text-center p-3 h-100">
-    <h6 class="text-muted">Loan Balance</h6><h3>₹{{ stats.loan_balance }}</h3></div></div>
-</div>
-
-<div class="d-flex justify-content-between align-items-center mb-4">
-  <div>
-    <h2 class="fw-bold mb-1">Member Dashboard</h2>
-    <p class="text-muted mb-0">Welcome to your AI-SanghaConnect account</p>
-  </div>
-</div>
 
 <!-- Summary Cards -->
 
+<div class="row g-3 mb-4">
+
+  <!-- Monthly Contribution Status -->
+  <div class="col-12 col-md-4">
+    <div class="card text-center p-3 h-100">
+      <h6 class="text-muted">{{ stats.month }}</h6>
+
+      <h3 class="{% if stats.this_month == 'Paid' %}text-success{% else %}text-warning{% endif %}">
+        {{ stats.this_month }}
+      </h3>
+    </div>
+  </div>
+
+  <!-- Total Paid -->
+  <div class="col-6 col-md-4">
+    <div class="card text-center p-3 h-100">
+      <h6 class="text-muted">Total Paid</h6>
+      <h3>₹{{ stats.total_paid }}</h3>
+    </div>
+  </div>
+
+  <!-- Loan Balance -->
+  <div class="col-6 col-md-4">
+    <div class="card text-center p-3 h-100">
+      <h6 class="text-muted">Loan Balance</h6>
+      <h3>₹{{ stats.loan_balance }}</h3>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- Member Dashboard Header -->
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+  <div>
+    <h2 class="fw-bold mb-1">Member Dashboard</h2>
+
+    <p class="text-muted mb-0">
+      Welcome to your AI-SanghaConnect account
+    </p>
+  </div>
+
+</div>
+
 
 <!-- Quick Actions -->
+
 <div class="mt-5">
 
   <h4 class="fw-bold mb-3">Quick Actions</h4>
 
-  <div class="row g-3">
+  <div class="d-flex flex-wrap gap-2 mb-4">
 
     <!-- Pay Contribution -->
-    <div class="col-md-4">
-      <a href="/contributions" class="btn btn-primary w-100 py-3">
-        Pay Contribution
-      </a>
-    </div>
-
-    <!-- My Loans -->
-    <div class="col-md-4">
-      <a href="/loans" class="btn btn-outline-primary w-100 py-3">
-        My Loans
-      </a>
-    </div>
-
-    <!-- Apply for a Loan -->
-    <div class="col-md-4">
-      <a href="/loans/apply" class="btn btn-primary w-100 py-3">
-        Apply for a Loan
-      </a>
-    </div>
-
-    <!-- Announcements -->
-    <div class="col-md-4">
-      <a href="/announcements" class="btn btn-outline-primary w-100 py-3">
-        Announcement
-      </a>
-      <a class="btn btn-primary btn-lg w-100 py-3" href="/meetings">Meetings</a>
-      <a class="btn btn-outline-primary" href="/change-password">Change Password</a>
-    </div>
+    <a class="btn btn-primary" href="/contributions">
+      Pay Contribution
+    </a>
 
     <!-- Payment History -->
-    <div class="col-md-4">
-      <a href="/payments" class="btn btn-outline-primary w-100 py-3">
-        Payment History
-      </a>
-    </div>
+    <a class="btn btn-primary" href="/payments">
+      Payment History
+    </a>
 
-    <!-- Face Registration -->
-    <div class="col-md-4">
-      <a href="/face/register" class="btn btn-outline-primary w-100 py-3">
-        Register Face
-      </a>
-    </div>
+    <!-- My Loans -->
+    <a class="btn btn-primary" href="/loans">
+      My Loans
+    </a>
+
+    <!-- Apply for Loan -->
+    <a class="btn btn-primary" href="/loans/apply">
+      Apply for Loan
+    </a>
+
+    <!-- Announcements -->
+    <a class="btn btn-primary" href="/announcements">
+      Announcements
+    </a>
+
+    <!-- Meetings -->
+    <a class="btn btn-primary" href="/meetings">
+      Meetings
+    </a>
+
+    <!-- Register Face -->
+    <a class="btn btn-primary" href="/face/register">
+      Register Face
+    </a>
+
+    <!-- Change Password -->
+    <a class="btn btn-primary" href="/change-password">
+      Change Password
+    </a>
 
   </div>
 
 </div>
 
+
 <!-- Recent Activity -->
+
 <div class="mt-5">
 
   <h4 class="fw-bold mb-3">Recent Activity</h4>
 
   <div class="card shadow-sm border-0">
+
     <div class="card-body">
 
       <!-- Contribution Activity -->
+
       <div class="d-flex justify-content-between align-items-center border-bottom py-3">
+
         <div>
           <strong>Monthly Contribution</strong>
           <br>
-          <small class="text-muted">No payment recorded yet</small>
+
+          <small class="text-muted">
+            {% if stats.this_month == 'Paid' %}
+              Your contribution for {{ stats.month }} is paid.
+            {% else %}
+              Your contribution for {{ stats.month }} is pending.
+            {% endif %}
+          </small>
         </div>
-        <span class="badge bg-warning text-dark">Pending</span>
+
+        {% if stats.this_month == 'Paid' %}
+
+          <span class="badge bg-success">
+            Paid
+          </span>
+
+        {% else %}
+
+          <span class="badge bg-warning text-dark">
+            Pending
+          </span>
+
+        {% endif %}
+
       </div>
 
+
       <!-- Loan Activity -->
+
       <div class="d-flex justify-content-between align-items-center py-3">
+
         <div>
           <strong>Loan Activity</strong>
           <br>
-          <small class="text-muted">No active loan information</small>
+
+          <small class="text-muted">
+            View your loan details and repayments.
+          </small>
         </div>
-        <span class="badge bg-secondary">No Data</span>
+
+        <a href="/loans" class="btn btn-outline-primary btn-sm">
+          View Loans
+        </a>
+
       </div>
 
     </div>
+
   </div>
 
 </div>
 
 {% endblock %}
-```
