@@ -58,9 +58,19 @@
     alt="Sangha UPI QR"
   >
 
+  {% if not rows or rows[0].status != 'Paid' %}
   <p class="small text-muted">
     Scan, pay, then enter the UTR number below.
   </p>
+  {% endif %}
+
+  {% if rows and rows[0].status == 'Paid' %}
+
+  <p class="text-success mb-0">
+    This month is paid. Thank you.
+  </p>
+
+{% else %}
 
   <form method="POST" action="/submit-utr">
 
@@ -68,6 +78,9 @@
       class="form-control mb-2"
       name="utr"
       placeholder="UTR / Transaction number"
+      inputmode="numeric"
+      pattern="[0-9]{12}"
+      maxlength="12"
       required
     >
 
@@ -76,6 +89,8 @@
     </button>
 
   </form>
+
+{% endif %}
 
 </div>
 
