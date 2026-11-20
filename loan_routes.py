@@ -120,15 +120,12 @@ def apply_loan():
         try:
             amount = Decimal(amount_text)
             months = int(months_text)
-
             # Reject NaN and Infinity
             if not amount.is_finite():
                 raise ValueError
-
         except (ValueError, TypeError, InvalidOperation):
             flash("Enter a valid loan amount and repayment period.")
             return redirect("/loans/apply")
-
         # Allowed repayment periods
         allowed_months = (1, 3, 6, 12, 18, 24, 36)
 
