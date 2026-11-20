@@ -19,6 +19,23 @@ app.secret_key = "sangha-secret-key"
 # LOGIN REQUIRED DECORATOR
 # =====================================================
 
+@app.before_request
+def block_inactive_users():
+    if "user_id" not in session or request.endpoint in (None, "static", "login", "logout"):
+        return None
+    try:
+        db = get_connection(); cur = db.cursor()
+        cur.execute("SELECT status FROM users WHERE id=%s", (session["user_id"],))
+        row = cur.fetchone(); db.close()
+    except Exception as e:
+        print("Status check error:", e)
+        return None
+    if not row or row[0] != "active":
+        session.clear()
+        flash("Your account is not active. Please contact the admin.")
+        return redirect("/login")
+    return None
+    
 def login_required(f):
 
     @wraps(f)
