@@ -8,3 +8,4 @@ mysql-connector-python==26.7.0
 Werkzeug==3.1.9
 reportlab
 openpyxl
+numpy<2.2
