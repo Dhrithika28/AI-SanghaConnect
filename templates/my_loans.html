@@ -1,21 +1,69 @@
 {% extends "base.html" %}
 {% block content %}
+
 <h3>My Loans</h3>
+
 <div class="card p-3 my-3" style="max-width:320px">
-  <small class="text-muted">Total outstanding balance</small>
-  <h3 class="mb-0">₹{{ total_balance }}</h3>
+    <small class="text-muted">Total outstanding balance</small>
+    <h3 class="mb-0">₹{{ total_balance }}</h3>
 </div>
-<a class="btn btn-primary btn-sm mb-2" href="/loans/apply">Apply for a Loan</a>
-<div class="table-responsive"><table class="table table-bordered mt-2">
-<thead><tr><th>#</th><th>Amount</th><th>Months</th><th>Purpose</th><th>Repaid</th><th>Balance</th><th>Status</th></tr></thead>
-<tbody>
-{% for r in rows %}
-<tr><td>{{ r.id }}</td><td>₹{{ r.amount }}</td><td>{{ r.months }}</td><td>{{ r.purpose }}</td>
-<td>₹{{ r.repaid }}</td>
-<td>{% if r.status == 'Approved' %}{% if r.balance > 0 %}₹{{ r.balance }}{% else %}<span class="text-success">Cleared</span>{% endif %}{% else %}-{% endif %}</td>
-<td>{% if r.status == 'Approved' %}<span class="badge bg-success">Approved</span>
-{% elif r.status == 'Rejected' %}<span class="badge bg-danger">Rejected</span>
-{% else %}<span class="badge bg-warning text-dark">Pending</span>{% endif %}</td></tr>
-{% else %}<tr><td colspan="7" class="text-center">No loans yet.</td></tr>{% endfor %}
-</tbody></table></div>
+
+<a class="btn btn-primary btn-sm mb-2" href="/loans/apply">
+    Apply for a Loan
+</a>
+
+<div class="table-responsive">
+<table class="table table-bordered mt-2">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Amount</th>
+            <th>Months</th>
+            <th>Purpose</th>
+            <th>Repaid</th>
+            <th>Balance</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+
+    <tbody>
+    {% for r in rows %}
+        <tr>
+            <td>{{ r.id }}</td>
+            <td>₹{{ r.amount }}</td>
+            <td>{{ r.months }}</td>
+            <td>{{ r.purpose }}</td>
+            <td>₹{{ r.repaid }}</td>
+
+            <td>
+                {% if r.status == 'Cleared' %}
+                    ₹0.00
+                {% elif r.status == 'Approved' %}
+                    ₹{{ r.balance }}
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+
+            <td>
+                {% if r.status == 'Approved' %}
+                    <span class="badge bg-success">Approved</span>
+                {% elif r.status == 'Rejected' %}
+                    <span class="badge bg-danger">Rejected</span>
+                {% elif r.status == 'Cleared' %}
+                    <span class="badge bg-primary">Cleared</span>
+                {% else %}
+                    <span class="badge bg-warning text-dark">Pending</span>
+                {% endif %}
+            </td>
+        </tr>
+    {% else %}
+        <tr>
+            <td colspan="7" class="text-center">No loans yet.</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+
 {% endblock %}

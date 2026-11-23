@@ -1,29 +1,125 @@
 {% extends "base.html" %}
+
 {% block content %}
+
 <h3>Loan Requests</h3>
-<div class="table-responsive"><table class="table table-striped mt-3">
-<thead><tr><th>#</th><th>Member</th><th>Amount</th><th>Months</th><th>Purpose</th><th>Repaid</th><th>Balance</th><th>Status</th><th>Action</th></tr></thead>
-<tbody>
-{% for r in rows %}
-<tr>
-  <td>{{ r.id }}</td><td>{{ r.name }}</td><td>₹{{ r.amount }}</td><td>{{ r.months }}</td>
-  <td>{{ r.purpose }}</td><td>₹{{ r.repaid }}</td><td>₹{{ r.balance }}</td>
-  <td>{% if r.status == 'Approved' %}<span class="badge bg-success">Approved</span>
-      {% elif r.status == 'Rejected' %}<span class="badge bg-danger">Rejected</span>
-      {% else %}<span class="badge bg-warning text-dark">Pending</span>{% endif %}</td>
-  <td>
-    {% if r.status == 'Pending' %}
-      <form method="POST" action="/admin/loans/{{ r.id }}/decide/approve" class="d-inline"><button class="btn btn-sm btn-success">Approve</button></form>
-      <form method="POST" action="/admin/loans/{{ r.id }}/decide/reject" class="d-inline"><button class="btn btn-sm btn-danger">Reject</button></form>
-    {% elif r.status == 'Approved' and r.balance > 0 %}
-      <form method="POST" action="/admin/loans/{{ r.id }}/repay" class="d-flex gap-1">
-        <input class="form-control form-control-sm" name="amount" type="number" min="1" max="{{ r.balance }}" step="1" placeholder="Amount" required style="width:100px">
-        <button class="btn btn-sm btn-primary">Repay</button>
-      </form>
-    {% elif r.status == 'Approved' %}<span class="text-success">Cleared</span>
-    {% endif %}
-  </td>
-</tr>
-{% else %}<tr><td colspan="9" class="text-center">No loans yet.</td></tr>{% endfor %}
-</tbody></table></div>
+
+<div class="table-responsive">
+    <table class="table table-striped mt-3">
+
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Member</th>
+                <th>Amount</th>
+                <th>Months</th>
+                <th>Purpose</th>
+                <th>Repaid</th>
+                <th>Balance</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for r in rows %}
+
+            <tr>
+                <td>{{ r.id }}</td>
+                <td>{{ r.name }}</td>
+                <td>₹{{ r.amount }}</td>
+                <td>{{ r.months }}</td>
+                <td>{{ r.purpose }}</td>
+                <td>₹{{ r.repaid }}</td>
+                <td>₹{{ r.balance }}</td>
+
+                <!-- Loan Status -->
+                <td>
+                    {% if r.status == 'Approved' %}
+                        <span class="badge bg-success">Approved</span>
+
+                    {% elif r.status == 'Rejected' %}
+                        <span class="badge bg-danger">Rejected</span>
+
+                    {% elif r.status == 'Cleared' %}
+                        <span class="badge bg-primary">Cleared</span>
+
+                    {% else %}
+                        <span class="badge bg-warning text-dark">Pending</span>
+                    {% endif %}
+                </td>
+
+                <!-- Admin Actions -->
+                <td>
+
+                    {% if r.status == 'Pending' %}
+
+                        <form method="POST"
+                              action="/admin/loans/{{ r.id }}/decide/approve"
+                              class="d-inline">
+
+                            <button class="btn btn-sm btn-success">
+                                Approve
+                            </button>
+                        </form>
+
+                        <form method="POST"
+                              action="/admin/loans/{{ r.id }}/decide/reject"
+                              class="d-inline">
+
+                            <button class="btn btn-sm btn-danger">
+                                Reject
+                            </button>
+                        </form>
+
+                    {% elif r.status == 'Approved' and r.balance > 0 %}
+
+                        <form method="POST"
+                              action="/admin/loans/{{ r.id }}/repay"
+                              class="d-flex gap-1">
+
+                            <input
+                                class="form-control form-control-sm"
+                                name="amount"
+                                type="number"
+                                min="1"
+                                max="{{ r.balance }}"
+                                step="1"
+                                placeholder="Amount"
+                                required
+                                style="width:100px"
+                            >
+
+                            <button class="btn btn-sm btn-primary">
+                                Repay
+                            </button>
+
+                        </form>
+
+                    {% elif r.status == 'Cleared' %}
+
+                        <span class="text-success">Fully Repaid</span>
+
+                    {% endif %}
+
+                </td>
+
+            </tr>
+
+            {% else %}
+
+            <tr>
+                <td colspan="9" class="text-center">
+                    No loans yet.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+</div>
+
 {% endblock %}
