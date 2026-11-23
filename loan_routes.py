@@ -79,6 +79,7 @@ def my_loans():
         )
 
         rows = cur.fetchall()
+
         total_balance = 0
 
         for loan in rows:
@@ -120,12 +121,15 @@ def apply_loan():
         try:
             amount = Decimal(amount_text)
             months = int(months_text)
+
             # Reject NaN and Infinity
             if not amount.is_finite():
                 raise ValueError
+
         except (ValueError, TypeError, InvalidOperation):
             flash("Enter a valid loan amount and repayment period.")
             return redirect("/loans/apply")
+
         # Allowed repayment periods
         allowed_months = (1, 3, 6, 12, 18, 24, 36)
 
@@ -144,32 +148,12 @@ def apply_loan():
             flash("Purpose must contain between 3 and 200 characters.")
             return redirect("/loans/apply")
 
-        # --------------------------------------------------
-        # NEW FIX: PREVENT DUPLICATE PENDING LOANS
-        # --------------------------------------------------
-
+        # Save loan application
         db = get_connection()
 
         try:
             cur = db.cursor()
 
-            cur.execute(
-                """
-                SELECT COUNT(*)
-                FROM loans
-                WHERE member_id = %s
-                AND status = 'Pending'
-                """,
-                (session["user_id"],)
-            )
-
-            pending_count = cur.fetchone()[0]
-
-            if pending_count > 0:
-                flash("You already have a pending loan application.")
-                return redirect("/loans")
-
-            # Save loan application only if no pending loan exists
             cur.execute(
                 """
                 INSERT INTO loans
@@ -185,6 +169,7 @@ def apply_loan():
             )
 
             db.commit()
+
             flash("Loan application submitted successfully.")
 
         except Exception:
@@ -292,6 +277,7 @@ def loan_decision(lid, action):
         )
 
         changed = cur.rowcount
+
         db.commit()
 
     finally:
@@ -347,6 +333,7 @@ def loan_repay(lid):
     try:
         cur = db.cursor(dictionary=True)
 
+        # Lock loan record while processing repayment
         cur.execute(
             """
             SELECT amount, status
@@ -363,6 +350,7 @@ def loan_repay(lid):
             flash("Only approved loans can be repaid.")
             return redirect("/admin/loans")
 
+        # Calculate previous repayments
         cur.execute(
             """
             SELECT COALESCE(SUM(amount), 0) AS repaid
@@ -373,6 +361,7 @@ def loan_repay(lid):
         )
 
         repayment_row = cur.fetchone()
+
         balance = loan["amount"] - repayment_row["repaid"]
 
         # Validate repayment against outstanding balance
@@ -392,6 +381,21 @@ def loan_repay(lid):
             """,
             (lid, amt)
         )
+
+        # Calculate remaining balance
+        new_balance = balance - amt
+
+        # Automatically clear fully repaid loan
+        if new_balance == 0:
+            cur.execute(
+                """
+                UPDATE loans
+                SET status = 'Cleared'
+                WHERE id = %s
+                AND status = 'Approved'
+                """,
+                (lid,)
+            )
 
         db.commit()
 
