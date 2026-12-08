@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+    <h2>Member Feedback Management</h2>
+    <p>View member feedback, reply, and update its status.</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-info">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="mb-4">
+        <strong>Filter by status:</strong>
+
+        <a href="/admin/feedback" class="btn btn-sm btn-outline-primary">All</a>
+
+        {% for status in statuses %}
+            <a href="/admin/feedback?status={{ status }}"
+               class="btn btn-sm btn-outline-primary">
+                {{ status }}
+            </a>
+        {% endfor %}
+    </div>
+
+    {% if rows %}
+        {% for row in rows %}
+            <div class="card p-3 mb-4">
+                <h5>{{ row.subject }}</h5>
+
+                <p><strong>Member:</strong> {{ row.name }}</p>
+                <p><strong>Category:</strong> {{ row.category }}</p>
+                <p><strong>Message:</strong></p>
+                <p>{{ row.message }}</p>
+
+                {% if row.payment_id %}
+                    <p><strong>Related Payment:</strong> #{{ row.payment_id }}</p>
+                    <p><strong>Payment UTR:</strong> {{ row.utr or 'Not available' }}</p>
+                {% endif %}
+
+                <p>
+                    <strong>Status:</strong>
+                    <span class="badge bg-info">{{ row.status }}</span>
+                </p>
+
+                <p><strong>Submitted:</strong> {{ row.created_at }}</p>
+
+                {% if row.admin_reply %}
+                    <div class="alert alert-success">
+                        <strong>Previous Admin Reply:</strong>
+                        <p class="mb-0">{{ row.admin_reply }}</p>
+                    </div>
+                {% endif %}
+
+                {% if row.status != 'Resolved' %}
+                    <form method="POST"
+                          action="/admin/feedback/{{ row.id }}/reply">
+
+                        <div class="mb-3">
+                            <label class="form-label">Admin Reply</label>
+                            <textarea name="reply" class="form-control"
+                                      rows="3" minlength="3" maxlength="2000"
+                                      required>{{ row.admin_reply or '' }}</textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Update Status</label>
+                            <select name="status" class="form-select" required>
+                                <option value="">Select status</option>
+                                <option value="In Progress">In Progress</option>
+                                <option value="Resolved">Resolved</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-success">
+                            Save Reply
+                        </button>
+                    </form>
+                {% else %}
+                    <p class="text-success"><strong>This feedback is resolved.</strong></p>
+                {% endif %}
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>No feedback found.</p>
+    {% endif %}
+
+</div>
+
+{% endblock %}
