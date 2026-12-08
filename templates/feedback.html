@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+    <h2>Submit Feedback</h2>
+    <p>Share your questions or problems with the admin.</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-info">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="card p-4 mb-4">
+        <form method="POST" action="/feedback/new">
+
+            <div class="mb-3">
+                <label class="form-label">Category</label>
+                <select name="category" class="form-select" required>
+                    <option value="">Select category</option>
+                    {% for category in categories %}
+                        <option value="{{ category }}">{{ category }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Related Payment (Optional)</label>
+                <select name="payment_id" class="form-select">
+                    <option value="">No payment selected</option>
+                    {% for payment in payments %}
+                        <option value="{{ payment.id }}">
+                            Payment #{{ payment.id }} - {{ payment.month }} - {{ payment.status }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Subject</label>
+                <input type="text" name="subject" class="form-control"
+                       minlength="3" maxlength="100" required
+                       placeholder="Enter feedback subject">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Message</label>
+                <textarea name="message" class="form-control" rows="5"
+                          minlength="10" maxlength="2000" required
+                          placeholder="Describe your problem or suggestion"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Submit Feedback
+            </button>
+
+        </form>
+    </div>
+
+    <h3>My Feedback History</h3>
+
+    {% if items %}
+        {% for item in items %}
+            <div class="card p-3 mb-3">
+                <h5>{{ item.subject }}</h5>
+                <p><strong>Category:</strong> {{ item.category }}</p>
+                <p>{{ item.message }}</p>
+                <p><strong>Status:</strong> {{ item.status }}</p>
+                <p><strong>Submitted:</strong> {{ item.created_at }}</p>
+
+                {% if item.admin_reply %}
+                    <div class="alert alert-success">
+                        <strong>Admin Reply:</strong>
+                        <p class="mb-0">{{ item.admin_reply }}</p>
+                    </div>
+                {% else %}
+                    <p class="text-muted">Waiting for admin reply.</p>
+                {% endif %}
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>No feedback submitted yet.</p>
+    {% endif %}
+
+</div>
+
+{% endblock %}
