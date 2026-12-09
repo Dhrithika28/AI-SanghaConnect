@@ -59,3 +59,28 @@ SELECT id, name, LENGTH(face_encoding) FROM users;
 USE sanghaconnect;
 SELECT id, name, email, role, status FROM users;
 SELECT member_id, month, status FROM contributions ORDER BY member_id, id;
+USE sanghaconnect;
+DESCRIBE announcements;
+ALTER TABLE announcements
+ADD COLUMN voice_file VARCHAR(255) NULL;
+SELECT 1;
+SHOW COLUMNS FROM announcements LIKE 'voice_file';
+ALTER TABLE announcements ADD COLUMN voice_file VARCHAR(255) NULL;
+SELECT id, title, voice_file FROM announcements;
+SELECT id, title, voice_file FROM announcements;
+SHOW TABLES;
+
+USE sanghaconnect;
+CREATE TABLE IF NOT EXISTS feedback (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  member_id INT NOT NULL,
+  category VARCHAR(30) NOT NULL,
+  payment_id INT NULL,
+  subject VARCHAR(100) NOT NULL,
+  message TEXT, voice_file VARCHAR(60) NULL,
+  status ENUM('Open','In Progress','Resolved') DEFAULT 'Open',
+  admin_reply TEXT, reply_voice VARCHAR(60) NULL,
+  replied_by INT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  replied_at TIMESTAMP NULL
+);

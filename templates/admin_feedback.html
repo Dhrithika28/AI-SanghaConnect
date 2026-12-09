@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Member Feedback</h3>
+<div class="d-flex flex-wrap gap-2 my-3">
+  <a class="btn btn-sm {{ 'btn-primary' if not current else 'btn-outline-primary' }}" href="/admin/feedback">All</a>
+  {% for s in statuses %}
+  <a class="btn btn-sm {{ 'btn-primary' if current == s else 'btn-outline-primary' }}" href="/admin/feedback?status={{ s }}">{{ s }}</a>
+  {% endfor %}
+</div>
+{% for f in rows %}
+<div class="card mb-3"><div class="card-body">
+  <div class="d-flex justify-content-between flex-wrap gap-1">
+    <strong>{{ f.subject }}</strong>
+    <span class="badge {% if f.status == 'Resolved' %}bg-success{% elif f.status == 'In Progress' %}bg-info text-dark{% else %}bg-warning text-dark{% endif %}">{{ f.status }}</span>
+  </div>
+  <small class="text-muted">{{ f.name }} · {{ f.category }} · {{ f.created_at.strftime('%d %b %Y, %I:%M %p') }}</small>
+  {% if f.payment_id %}
+  <div class="small mt-1">Payment: {{ f.month }}, UTR {{ f.utr }}, {{ f.pay_status }}
+    {% if f.pay_status == 'Pending' %}<a href="/admin/payments">Open verification queue</a>{% endif %}</div>
+  {% endif %}
+  {% if f.message %}<p class="mt-2 mb-1" style="white-space:pre-line">{{ f.message }}</p>{% endif %}
+  {% if f.voice_file %}<audio controls preload="none" class="w-100 my-1" src="/voice/feedback/{{ f.voice_file }}"></audio>{% endif %}
+  {% if f.admin_reply or f.reply_voice %}
+  <div class="border-start border-3 ps-2 mt-2">
+    <small class="text-muted">Your reply</small>
+    {% if f.admin_reply %}<p class="mb-1" style="white-space:pre-line">{{ f.admin_reply }}</p>{% endif %}
+    {% if f.reply_voice %}<audio controls preload="none" class="w-100" src="/voice/feedback/{{ f.reply_voice }}"></audio>{% endif %}
+  </div>
+  {% endif %}
+  <form method="POST" action="/admin/feedback/{{ f.id }}/reply" enctype="multipart/form-data" class="mt-3">
+    <textarea class="form-control mb-2" name="reply" rows="2" maxlength="2000" placeholder="Type a reply, or record one below"></textarea>
+    {% include "_voice_box.html" %}
+    <div class="d-flex gap-2 flex-wrap">
+      <select class="form-select w-auto" name="status"><option>In Progress</option><option>Resolved</option></select>
+      <button class="btn btn-primary">Send reply</button>
+    </div>
+  </form>
+</div></div>
+{% else %}<p class="text-muted">No feedback found.</p>{% endfor %}
+{% include "_voice_script.html" %}
+{% endblock %}

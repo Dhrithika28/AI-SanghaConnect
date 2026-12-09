@@ -552,7 +552,13 @@ try:
     app.register_blueprint(meeting_bp)
 
 except ImportError as e:
-    print("meeting_routes not loaded:", e)
+   print("meeting_routes not loaded:", e)
+# Feedback Blueprint
+try:
+    from feedback_routes import feedback_bp
+    app.register_blueprint(feedback_bp)
+except ImportError as e:
+    print("feedback_routes not loaded:", e)
 
 
 # Loan Blueprint
@@ -590,7 +596,9 @@ try:
 except ImportError as e:
     print("voice_routes not loaded:", e)
 
-
+# =====================================================
+# BLUEPRINT REGISTRATION
+# =====================================================
 # =====================================================
 # RUN APPLICATION
 # =====================================================

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Feedback and Problems</h3>
+<p class="text-muted">Tell the admin about any problem, for example a payment that was not verified. You can type, record a voice message, or both. Only you and the admin can listen to your voice message.</p>
+<form method="POST" action="/feedback/new" enctype="multipart/form-data" class="card p-3 mb-4" style="max-width:560px">
+  <label class="form-label">Category</label>
+  <select class="form-select mb-2" name="category" required>
+    {% for c in categories %}<option>{{ c }}</option>{% endfor %}
+  </select>
+  <label class="form-label">Related payment (optional)</label>
+  <select class="form-select mb-2" name="payment_id">
+    <option value="">None</option>
+    {% for p in payments %}<option value="{{ p.id }}">{{ p.month }} - UTR {{ p.utr }} ({{ p.status }})</option>{% endfor %}
+  </select>
+  <label class="form-label">Subject</label>
+  <input class="form-control mb-2" name="subject" maxlength="100" required>
+  <label class="form-label">Message</label>
+  <textarea class="form-control mb-2" name="message" rows="3" maxlength="2000" placeholder="Type here, or record a voice message below"></textarea>
+  {% include "_voice_box.html" %}
+  <button class="btn btn-primary">Send</button>
+</form>
+
+<h5>My feedback</h5>
+{% for f in items %}
+<div class="card mb-2"><div class="card-body">
+  <div class="d-flex justify-content-between flex-wrap gap-1">
+    <strong>{{ f.subject }}</strong>
+    <span class="badge {% if f.status == 'Resolved' %}bg-success{% elif f.status == 'In Progress' %}bg-info text-dark{% else %}bg-warning text-dark{% endif %}">{{ f.status }}</span>
+  </div>
+  <small class="text-muted">{{ f.category }} · {{ f.created_at.strftime('%d %b %Y, %I:%M %p') }}</small>
+  {% if f.message %}<p class="mt-2 mb-1" style="white-space:pre-line">{{ f.message }}</p>{% endif %}
+  {% if f.voice_file %}<audio controls preload="none" class="w-100 my-1" src="/voice/feedback/{{ f.voice_file }}"></audio>{% endif %}
+  {% if f.admin_reply or f.reply_voice %}
+  <div class="border-start border-3 ps-2 mt-2">
+    <small class="text-muted">Admin reply</small>
+    {% if f.admin_reply %}<p class="mb-1" style="white-space:pre-line">{{ f.admin_reply }}</p>{% endif %}
+    {% if f.reply_voice %}<audio controls preload="none" class="w-100" src="/voice/feedback/{{ f.reply_voice }}"></audio>{% endif %}
+  </div>
+  {% endif %}
+</div></div>
+{% else %}<p class="text-muted">No feedback sent yet.</p>{% endfor %}
+{% include "_voice_script.html" %}
+{% endblock %}
