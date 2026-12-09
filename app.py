@@ -5,6 +5,7 @@ from functools import wraps
 from activity import log_activity
 from stats import get_admin_stats, get_member_stats
 import re
+from voice_utils import save_voice
 
 
 # =====================================================
@@ -13,6 +14,7 @@ import re
 
 app = Flask(__name__)
 app.secret_key = "sangha-secret-key"
+app.config["MAX_CONTENT_LENGTH"] = 4 * 1024 * 1024
 
 
 # =====================================================
@@ -348,73 +350,34 @@ def member_action(user_id, action):
 @app.route("/announcements")
 @login_required
 def announcements():
+    db = get_connection(); cur = db.cursor(dictionary=True)
+    cur.execute("SELECT a.title, a.message, a.voice_file, a.created_at, u.name AS author "
+                "FROM announcements a LEFT JOIN users u ON u.id=a.posted_by "
+                "ORDER BY a.created_at DESC, a.id DESC")
+    rows = cur.fetchall(); db.close()
+    return render_template("announcements.html", rows=rows)
 
-    db = get_connection()
-    cur = db.cursor(dictionary=True)
-
-    cur.execute(
-        """
-        SELECT
-            a.title,
-            a.message,
-            a.created_at,
-            u.name AS author
-        FROM announcements a
-        LEFT JOIN users u
-            ON u.id = a.posted_by
-        ORDER BY a.created_at DESC, a.id DESC
-        """
-    )
-
-    rows = cur.fetchall()
-    db.close()
-
-    return render_template(
-        "announcements.html",
-        rows=rows
-    )
-
-
-# =====================================================
-# POST ANNOUNCEMENT
-# =====================================================
-
-@app.route(
-    "/admin/announcements/new",
-    methods=["POST"]
-)
+@app.route("/admin/announcements/new", methods=["POST"])
 @admin_required
 def post_announcement():
-
     title = request.form.get("title", "").strip()
     message = request.form.get("message", "").strip()
-
-    if not title or not message:
-
-        flash("Title and message are required.")
+    voice = request.files.get("voice")
+    has_voice = bool(voice and voice.filename)
+    if not title or len(title) > 200 or (not message and not has_voice):
+        flash("A title (up to 200 characters) and a message or voice message are required.")
         return redirect("/announcements")
-
-    db = get_connection()
-    cur = db.cursor()
-
-    cur.execute(
-        """
-        INSERT INTO announcements
-        (title, message, posted_by)
-        VALUES (%s, %s, %s)
-        """,
-        (
-            title,
-            message,
-            session["user_id"]
-        )
-    )
-
-    db.commit()
-    db.close()
-
+    voice_name, err = save_voice(voice, "announcements")
+    if err:
+        flash(err)
+        return redirect("/announcements")
+    db = get_connection(); cur = db.cursor()
+    cur.execute("INSERT INTO announcements (title, message, posted_by, voice_file) "
+                "VALUES (%s,%s,%s,%s)",
+                (title, message, session["user_id"], voice_name))
+    db.commit(); db.close()
+    log_activity(session["user_id"], "Posted announcement")
     flash("Announcement posted.")
-
     return redirect("/announcements")
 
 
@@ -548,9 +511,14 @@ def not_found(e):
 
 
 @app.errorhandler(403)
+
 def forbidden(e):
 
     return render_template("403.html"), 403
+@app.errorhandler(413)
+def too_large(e):
+    flash("That upload is too large. Voice messages must be under 3 MB.")
+    return redirect("/dashboard")
 
 
 # =====================================================
@@ -615,6 +583,12 @@ try:
 
 except ImportError as e:
     print("chart_routes not loaded:", e)
+try:
+    from voice_routes import voice_bp
+    app.register_blueprint(voice_bp)
+
+except ImportError as e:
+    print("voice_routes not loaded:", e)
 
 
 # =====================================================

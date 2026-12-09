@@ -219,3 +219,4 @@ __marimo__/
 venv/
 __pycache__/
 test_photos/
+voice_uploads/

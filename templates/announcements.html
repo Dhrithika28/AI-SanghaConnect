@@ -1,33 +1,21 @@
 {% extends "base.html" %}
 {% block content %}
 <h3>Announcements</h3>
-
 {% if session['role'] == 'admin' %}
-<form method="POST" action="/admin/announcements/new" class="card p-3 my-3">
-  <input class="form-control mb-2" name="title"
-         placeholder="Title" maxlength="200" required>
-
-  <textarea class="form-control mb-2" name="message"
-            rows="3" placeholder="Message" required></textarea>
-
+<form method="POST" action="/admin/announcements/new" enctype="multipart/form-data" class="card p-3 my-3">
+  <input class="form-control mb-2" name="title" placeholder="Title" maxlength="200" required>
+  <textarea class="form-control mb-2" name="message" rows="3" placeholder="Type a message, or record a voice message below"></textarea>
+  {% include "_voice_box.html" %}
   <button class="btn btn-primary">Post</button>
 </form>
 {% endif %}
-
 {% for a in rows %}
-<div class="card mb-2">
-  <div class="card-body">
-    <h5>{{ a.title }}</h5>
-    <p>{{ a.message }}</p>
-
-    <small class="text-muted">
-      {{ a.author or 'Admin' }} ·
-      {{ a.created_at.strftime('%d %b %Y, %I:%M %p') }}
-    </small>
-  </div>
-</div>
-{% else %}
-<p class="text-muted mt-3">No announcements yet.</p>
-{% endfor %}
-
+<div class="card mb-2"><div class="card-body">
+  <h5>{{ a.title }}</h5>
+  {% if a.message %}<p style="white-space:pre-line">{{ a.message }}</p>{% endif %}
+  {% if a.voice_file %}<audio controls preload="none" class="w-100 mb-2" src="/voice/announcements/{{ a.voice_file }}"></audio>{% endif %}
+  <small class="text-muted">{{ a.author or 'Admin' }} · {{ a.created_at.strftime('%d %b %Y, %I:%M %p') }}</small>
+</div></div>
+{% else %}<p class="text-muted mt-3">No announcements yet.</p>{% endfor %}
+{% include "_voice_script.html" %}
 {% endblock %}
