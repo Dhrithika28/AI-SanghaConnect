@@ -1,418 +1,467 @@
+from datetime import date
 from decimal import Decimal, InvalidOperation
-
 from flask import (
-    Blueprint,
-    render_template,
-    redirect,
-    session,
-    flash,
-    request,
-    abort
+    Blueprint, render_template, redirect, session, flash,
+    request, abort
 )
-
 from db import get_connection
 from activity import log_activity
-
+from loan_rules import (
+    TENURES, MONTHLY_INTEREST_PERCENT, get_pool,
+    build_schedule, money
+)
 
 loan_bp = Blueprint("loan", __name__)
 
-
-# --------------------------------------------------
-# LOGIN AND ADMIN CHECKS
-# --------------------------------------------------
-
-def login_required_for_loan():
-    if "user_id" not in session:
-        flash("Please log in first.")
-        return redirect("/login")
-
-    return None
+REPAID_SQL = (
+    "COALESCE((SELECT SUM(p.amount) FROM repayments p "
+    "WHERE p.loan_id=l.id),0)"
+)
 
 
 def admin_only():
     if "user_id" not in session:
         return redirect("/login")
-
     if session.get("role") != "admin":
         abort(403)
-
     return None
 
 
-# --------------------------------------------------
-# MEMBER - VIEW LOANS
-# --------------------------------------------------
-
-@loan_bp.route("/loans")
-def my_loans():
-    auth = login_required_for_loan()
-
-    if auth:
-        return auth
-
-    db = get_connection()
-
-    try:
-        cur = db.cursor(dictionary=True)
-
-        cur.execute(
-            """
-            SELECT
-                l.id,
-                l.amount,
-                l.purpose,
-                l.months,
-                l.status,
-                COALESCE(
-                    (
-                        SELECT SUM(p.amount)
-                        FROM repayments p
-                        WHERE p.loan_id = l.id
-                    ),
-                    0
-                ) AS repaid
-            FROM loans l
-            WHERE l.member_id = %s
-            ORDER BY l.id DESC
-            """,
-            (session["user_id"],)
-        )
-
-        rows = cur.fetchall()
-
-        total_balance = 0
-
-        for loan in rows:
-            if loan["status"] == "Approved":
-                loan["balance"] = loan["amount"] - loan["repaid"]
-            else:
-                loan["balance"] = 0
-
-            total_balance += loan["balance"]
-
-        return render_template(
-            "my_loans.html",
-            rows=rows,
-            total_balance=total_balance
-        )
-
-    finally:
-        db.close()
-
-
-# --------------------------------------------------
-# MEMBER - APPLY FOR LOAN
-# --------------------------------------------------
-
 @loan_bp.route("/loans/apply", methods=["GET", "POST"])
 def apply_loan():
-    auth = login_required_for_loan()
 
-    if auth:
-        return auth
+    if "user_id" not in session:
+        flash("Please log in first.")
+        return redirect("/login")
 
     if request.method == "POST":
 
-        amount_text = request.form.get("amount", "").strip()
-        months_text = request.form.get("months", "").strip()
         purpose = request.form.get("purpose", "").strip()
 
-        # Validate loan amount and repayment period
         try:
-            amount = Decimal(amount_text)
-            months = int(months_text)
+            amount = Decimal(
+                request.form.get("amount", "").strip()
+            )
+            months = int(
+                request.form.get("months", "").strip()
+            )
 
-            # Reject NaN and Infinity
             if not amount.is_finite():
                 raise ValueError
 
-        except (ValueError, TypeError, InvalidOperation):
-            flash("Enter a valid loan amount and repayment period.")
+            amount = money(amount)
+
+        except (InvalidOperation, ValueError):
+            flash("Enter a valid amount and repayment period.")
             return redirect("/loans/apply")
 
-        # Allowed repayment periods
-        allowed_months = (1, 3, 6, 12, 18, 24, 36)
-
-        # Validate loan amount
-        if not 100 <= amount <= 100000:
-            flash("Loan amount must be between ₹100 and ₹1,00,000.")
+        if amount < 100 or amount > 100000:
+            flash("Amount must be between 100 and 1,00,000.")
             return redirect("/loans/apply")
 
-        # Validate repayment period
-        if months not in allowed_months:
-            flash("Select a valid repayment period.")
+        if months not in TENURES:
+            flash("Choose a repayment period from the list.")
             return redirect("/loans/apply")
 
-        # Purpose must contain 3 to 200 characters
-        if not 3 <= len(purpose) <= 200:
-            flash("Purpose must contain between 3 and 200 characters.")
+        if len(purpose) < 3 or len(purpose) > 200:
+            flash("Purpose must be 3 to 200 characters.")
             return redirect("/loans/apply")
 
-        # Save loan application
         db = get_connection()
+        cur = db.cursor(buffered=True)
 
-        try:
-            cur = db.cursor()
+        cur.execute(
+            "SELECT l.id FROM loans l WHERE l.member_id=%s AND "
+            "(l.status='Pending' OR "
+            "(l.status='Approved' AND l.amount > "
+            + REPAID_SQL + "))",
+            (session["user_id"],)
+        )
 
-            cur.execute(
-                """
-                INSERT INTO loans
-                    (member_id, amount, purpose, months, status)
-                VALUES (%s, %s, %s, %s, 'Pending')
-                """,
-                (
-                    session["user_id"],
-                    amount,
-                    purpose,
-                    months
-                )
-            )
-
-            db.commit()
-
-            flash("Loan application submitted successfully.")
-
-        except Exception:
-            db.rollback()
-            flash("Unable to submit the loan application.")
-
-        finally:
+        if cur.fetchone():
             db.close()
+            flash(
+                "You already have a loan request or an unpaid loan."
+            )
+            return redirect("/loans")
 
+        cur.execute(
+            "INSERT INTO loans "
+            "(member_id, amount, requested_amount, purpose, months) "
+            "VALUES (%s,%s,%s,%s,%s)",
+            (
+                session["user_id"],
+                amount,
+                amount,
+                purpose,
+                months
+            )
+        )
+
+        db.commit()
+        db.close()
+
+        flash("Loan request submitted. Waiting for admin decision.")
         return redirect("/loans")
 
-    return render_template("apply_loan.html")
+    return render_template(
+        "apply_loan.html",
+        tenures=TENURES,
+        rate=MONTHLY_INTEREST_PERCENT
+    )
 
 
-# --------------------------------------------------
-# ADMIN - VIEW ALL LOANS
-# --------------------------------------------------
+def attach_installments(cur, rows):
+
+    for r in rows:
+
+        cur.execute(
+            "SELECT id, installment_no, due_date, principal_part, "
+            "interest_part, amount_due, status, paid_on "
+            "FROM loan_installments "
+            "WHERE loan_id=%s ORDER BY installment_no",
+            (r["id"],)
+        )
+
+        r["installments"] = cur.fetchall()
+
+        r["next_id"] = next(
+            (
+                i["id"] for i in r["installments"]
+                if i["status"] == "Pending"
+            ),
+            None
+        )
+
+
+@loan_bp.route("/loans")
+def my_loans():
+
+    if "user_id" not in session:
+        flash("Please log in first.")
+        return redirect("/login")
+
+    db = get_connection()
+    cur = db.cursor(dictionary=True, buffered=True)
+
+    cur.execute(
+        "SELECT l.id, l.amount, l.requested_amount, "
+        "l.purpose, l.months, l.status, "
+        "l.interest_rate, l.total_interest, "
+        + REPAID_SQL + " AS repaid "
+        "FROM loans l WHERE l.member_id=%s "
+        "ORDER BY l.id DESC",
+        (session["user_id"],)
+    )
+
+    rows = cur.fetchall()
+
+    total_balance = 0
+
+    for r in rows:
+
+        r["balance"] = (
+            r["amount"] - r["repaid"]
+            if r["status"] == "Approved"
+            else 0
+        )
+
+        total_balance += r["balance"]
+
+    attach_installments(cur, rows)
+
+    db.close()
+
+    return render_template(
+        "my_loans.html",
+        rows=rows,
+        total_balance=total_balance,
+        today=date.today()
+    )
+
 
 @loan_bp.route("/admin/loans")
 def admin_loans():
-    auth = admin_only()
 
-    if auth:
-        return auth
+    r = admin_only()
+
+    if r:
+        return r
 
     db = get_connection()
+    cur = db.cursor(dictionary=True, buffered=True)
 
-    try:
-        cur = db.cursor(dictionary=True)
+    pool = get_pool(db)
 
-        cur.execute(
-            """
-            SELECT
-                l.id,
-                l.member_id,
-                u.name,
-                l.amount,
-                l.purpose,
-                l.months,
-                l.status,
-                COALESCE(
-                    (
-                        SELECT SUM(p.amount)
-                        FROM repayments p
-                        WHERE p.loan_id = l.id
-                    ),
-                    0
-                ) AS repaid
-            FROM loans l
-            JOIN users u ON u.id = l.member_id
-            ORDER BY l.id DESC
-            """
+    cur.execute(
+        "SELECT l.id, u.name, l.amount, l.requested_amount, "
+        "l.months, l.purpose, l.status, "
+        "l.interest_rate, l.total_interest, "
+        + REPAID_SQL + " AS repaid "
+        "FROM loans l JOIN users u ON u.id=l.member_id "
+        "ORDER BY FIELD(l.status,'Pending','Approved','Rejected'), "
+        "l.id DESC"
+    )
+
+    rows = cur.fetchall()
+
+    for x in rows:
+
+        x["balance"] = (
+            x["amount"] - x["repaid"]
+            if x["status"] == "Approved"
+            else 0
         )
 
-        rows = cur.fetchall()
-
-        for loan in rows:
-            loan["balance"] = loan["amount"] - loan["repaid"]
-
-        return render_template(
-            "admin_loans.html",
-            rows=rows
+        x["requested"] = (
+            x["requested_amount"] or x["amount"]
         )
 
-    finally:
-        db.close()
+        x["suggest"] = min(
+            x["requested"],
+            pool["available"]
+        )
 
+    attach_installments(cur, rows)
 
-# --------------------------------------------------
-# ADMIN - APPROVE OR REJECT LOAN
-# --------------------------------------------------
+    db.close()
+
+    return render_template(
+        "admin_loans.html",
+        rows=rows,
+        pool=pool,
+        rate=MONTHLY_INTEREST_PERCENT,
+        today=date.today()
+    )
+
 
 @loan_bp.route(
     "/admin/loans/<int:lid>/decide/<action>",
     methods=["POST"]
 )
 def loan_decision(lid, action):
-    auth = admin_only()
 
-    if auth:
-        return auth
+    r = admin_only()
+
+    if r:
+        return r
 
     if action not in ("approve", "reject"):
-        return "Invalid action", 400
-
-    new_status = (
-        "Approved"
-        if action == "approve"
-        else "Rejected"
-    )
+        abort(404)
 
     db = get_connection()
+    cur = db.cursor(dictionary=True, buffered=True)
 
-    try:
-        cur = db.cursor()
+    cur.execute(
+        "SELECT id, amount, requested_amount, months, status "
+        "FROM loans WHERE id=%s FOR UPDATE",
+        (lid,)
+    )
+
+    loan = cur.fetchone()
+
+    if not loan or loan["status"] != "Pending":
+
+        db.close()
+        flash("Loan not found or already decided.")
+        return redirect("/admin/loans")
+
+    if action == "reject":
 
         cur.execute(
-            """
-            UPDATE loans
-            SET status = %s
-            WHERE id = %s
-            AND status = 'Pending'
-            """,
-            (new_status, lid)
+            "UPDATE loans SET status='Rejected' WHERE id=%s",
+            (lid,)
         )
-
-        changed = cur.rowcount
 
         db.commit()
-
-    finally:
         db.close()
 
-    if changed:
         log_activity(
             session["user_id"],
-            "Loan %d %s" % (
-                lid,
-                new_status.lower()
-            )
+            "Loan %d rejected" % lid
         )
 
-        flash("Loan " + new_status.lower() + ".")
+        flash("Loan rejected.")
+        return redirect("/admin/loans")
 
-    else:
-        flash("Loan not found or already decided.")
+    try:
+
+        raw = Decimal(
+            request.form.get("approved_amount", "").strip()
+        )
+
+        if not raw.is_finite():
+            raise InvalidOperation
+
+        amt = money(raw)
+
+    except InvalidOperation:
+
+        db.close()
+        flash("Enter a valid approved amount.")
+        return redirect("/admin/loans")
+
+    requested = (
+        loan["requested_amount"] or loan["amount"]
+    )
+
+    pool = get_pool(db)
+
+    if amt < 100 or amt > requested:
+
+        db.close()
+
+        flash(
+            "Approved amount must be between 100 "
+            "and the requested amount (Rs %s)." % requested
+        )
+
+        return redirect("/admin/loans")
+
+    if amt > pool["available"]:
+
+        db.close()
+
+        flash(
+            "Not enough funds. Available to lend: "
+            "Rs %s." % pool["available"]
+        )
+
+        return redirect("/admin/loans")
+
+    schedule = build_schedule(
+        amt,
+        loan["months"],
+        MONTHLY_INTEREST_PERCENT,
+        date.today()
+    )
+
+    total_interest = sum(
+        row[3] for row in schedule
+    )
+
+    cur.execute(
+        "UPDATE loans SET status='Approved', amount=%s, "
+        "interest_rate=%s, approved_on=CURDATE(), "
+        "total_interest=%s "
+        "WHERE id=%s AND status='Pending'",
+        (
+            amt,
+            MONTHLY_INTEREST_PERCENT,
+            total_interest,
+            lid
+        )
+    )
+
+    for no, due, p, i, tot in schedule:
+
+        cur.execute(
+            "INSERT INTO loan_installments "
+            "(loan_id, installment_no, due_date, "
+            "principal_part, interest_part, amount_due) "
+            "VALUES (%s,%s,%s,%s,%s,%s)",
+            (lid, no, due, p, i, tot)
+        )
+
+    db.commit()
+    db.close()
+
+    log_activity(
+        session["user_id"],
+        "Loan %d approved for Rs %s" % (lid, amt)
+    )
+
+    flash(
+        "Loan approved and the installment schedule was created."
+    )
 
     return redirect("/admin/loans")
 
 
-# --------------------------------------------------
-# ADMIN - RECORD LOAN REPAYMENT
-# --------------------------------------------------
-
 @loan_bp.route(
-    "/admin/loans/<int:lid>/repay",
+    "/admin/installments/<int:iid>/pay",
     methods=["POST"]
 )
-def loan_repay(lid):
-    auth = admin_only()
+def installment_pay(iid):
 
-    if auth:
-        return auth
+    r = admin_only()
 
-    # Validate repayment amount
-    try:
-        amt = Decimal(
-            request.form.get("amount", "").strip()
-        )
-
-        # Reject NaN and Infinity
-        if not amt.is_finite():
-            raise InvalidOperation
-
-    except (InvalidOperation, ValueError, TypeError):
-        flash("Enter a valid repayment amount.")
-        return redirect("/admin/loans")
+    if r:
+        return r
 
     db = get_connection()
+    cur = db.cursor(dictionary=True, buffered=True)
 
-    try:
-        cur = db.cursor(dictionary=True)
+    cur.execute(
+        "SELECT i.id, i.loan_id, i.installment_no, "
+        "i.principal_part, i.amount_due, i.status, "
+        "l.status AS loan_status "
+        "FROM loan_installments i "
+        "JOIN loans l ON l.id=i.loan_id "
+        "WHERE i.id=%s FOR UPDATE",
+        (iid,)
+    )
 
-        # Lock loan record while processing repayment
-        cur.execute(
-            """
-            SELECT amount, status
-            FROM loans
-            WHERE id = %s
-            FOR UPDATE
-            """,
-            (lid,)
-        )
+    inst = cur.fetchone()
 
-        loan = cur.fetchone()
+    if (
+        not inst
+        or inst["status"] != "Pending"
+        or inst["loan_status"] != "Approved"
+    ):
 
-        if not loan or loan["status"] != "Approved":
-            flash("Only approved loans can be repaid.")
-            return redirect("/admin/loans")
-
-        # Calculate previous repayments
-        cur.execute(
-            """
-            SELECT COALESCE(SUM(amount), 0) AS repaid
-            FROM repayments
-            WHERE loan_id = %s
-            """,
-            (lid,)
-        )
-
-        repayment_row = cur.fetchone()
-
-        balance = loan["amount"] - repayment_row["repaid"]
-
-        # Validate repayment against outstanding balance
-        if amt <= 0 or amt > balance:
-            flash(
-                "Amount must be more than 0 and not above "
-                "the balance (Rs %s)." % balance
-            )
-            return redirect("/admin/loans")
-
-        # Save repayment
-        cur.execute(
-            """
-            INSERT INTO repayments
-                (loan_id, amount, paid_on)
-            VALUES (%s, %s, CURDATE())
-            """,
-            (lid, amt)
-        )
-
-        # Calculate remaining balance
-        new_balance = balance - amt
-
-        # Automatically clear fully repaid loan
-        if new_balance == 0:
-            cur.execute(
-                """
-                UPDATE loans
-                SET status = 'Cleared'
-                WHERE id = %s
-                AND status = 'Approved'
-                """,
-                (lid,)
-            )
-
-        db.commit()
-
-    except Exception as e:
-        db.rollback()
-        print("Loan repayment error:", e)
-        flash("Unable to record repayment. Please try again.")
+        db.close()
+        flash("Installment not found or already recorded.")
         return redirect("/admin/loans")
 
-    finally:
+    cur.execute(
+        "SELECT COUNT(*) AS n "
+        "FROM loan_installments "
+        "WHERE loan_id=%s "
+        "AND installment_no<%s "
+        "AND status='Pending'",
+        (
+            inst["loan_id"],
+            inst["installment_no"]
+        )
+    )
+
+    if cur.fetchone()["n"]:
+
         db.close()
+        flash("Please record the earlier installment first.")
+        return redirect("/admin/loans")
+
+    cur.execute(
+        "UPDATE loan_installments "
+        "SET status='Paid', paid_on=CURDATE() "
+        "WHERE id=%s",
+        (iid,)
+    )
+
+    cur.execute(
+        "INSERT INTO repayments "
+        "(loan_id, amount, paid_on) "
+        "VALUES (%s,%s,CURDATE())",
+        (
+            inst["loan_id"],
+            inst["principal_part"]
+        )
+    )
+
+    db.commit()
+    db.close()
 
     log_activity(
         session["user_id"],
-        "Repayment Rs %s on loan %d" % (amt, lid)
+        "Installment %d of loan %d received (Rs %s)"
+        % (
+            inst["installment_no"],
+            inst["loan_id"],
+            inst["amount_due"]
+        )
     )
 
-    flash("Repayment recorded.")
+    flash("Installment recorded.")
 
     return redirect("/admin/loans")

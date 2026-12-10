@@ -1,125 +1,331 @@
 {% extends "base.html" %}
-
 {% block content %}
 
-<h3>Loan Requests</h3>
+<h3>Loan Management</h3>
 
-<div class="table-responsive">
-    <table class="table table-striped mt-3">
+<!-- Loan Pool Summary -->
+<h5 class="mt-4">Sangha Loan Fund</h5>
 
-        <thead>
-            <tr>
-                <th>#</th>
-                <th>Member</th>
-                <th>Amount</th>
-                <th>Months</th>
-                <th>Purpose</th>
-                <th>Repaid</th>
-                <th>Balance</th>
-                <th>Status</th>
-                <th>Action</th>
-            </tr>
-        </thead>
+<div class="row g-3 mb-4">
 
-        <tbody>
+    <div class="col-md-4">
+        <div class="card p-3 h-100">
+            <small class="text-muted">Total Contributions Collected</small>
+            <h4>₹{{ "%.2f"|format(pool.collected) }}</h4>
+        </div>
+    </div>
 
-            {% for r in rows %}
+    <div class="col-md-4">
+        <div class="card p-3 h-100">
+            <small class="text-muted">
+                Reserve ({{ pool.reserve_percent }}%)
+            </small>
+            <h4>₹{{ "%.2f"|format(pool.reserve) }}</h4>
+        </div>
+    </div>
 
-            <tr>
-                <td>{{ r.id }}</td>
-                <td>{{ r.name }}</td>
-                <td>₹{{ r.amount }}</td>
-                <td>{{ r.months }}</td>
-                <td>{{ r.purpose }}</td>
-                <td>₹{{ r.repaid }}</td>
-                <td>₹{{ r.balance }}</td>
+    <div class="col-md-4">
+        <div class="card p-3 h-100">
+            <small class="text-muted">Lendable Amount (75%)</small>
+            <h4>₹{{ "%.2f"|format(pool.lendable) }}</h4>
+        </div>
+    </div>
 
-                <!-- Loan Status -->
-                <td>
-                    {% if r.status == 'Approved' %}
-                        <span class="badge bg-success">Approved</span>
+    <div class="col-md-4">
+        <div class="card p-3 h-100">
+            <small class="text-muted">Outstanding Principal</small>
+            <h4>₹{{ "%.2f"|format(pool.outstanding) }}</h4>
+        </div>
+    </div>
 
-                    {% elif r.status == 'Rejected' %}
-                        <span class="badge bg-danger">Rejected</span>
+    <div class="col-md-4">
+        <div class="card p-3 h-100 border-success">
+            <small class="text-muted">Available to Lend</small>
+            <h4 class="text-success">
+                ₹{{ "%.2f"|format(pool.available) }}
+            </h4>
+        </div>
+    </div>
 
-                    {% elif r.status == 'Cleared' %}
-                        <span class="badge bg-primary">Cleared</span>
+    <div class="col-md-4">
+        <div class="card p-3 h-100">
+            <small class="text-muted">Interest Earned</small>
+            <h4>₹{{ "%.2f"|format(pool.interest_earned) }}</h4>
+        </div>
+    </div>
 
-                    {% else %}
-                        <span class="badge bg-warning text-dark">Pending</span>
-                    {% endif %}
-                </td>
-
-                <!-- Admin Actions -->
-                <td>
-
-                    {% if r.status == 'Pending' %}
-
-                        <form method="POST"
-                              action="/admin/loans/{{ r.id }}/decide/approve"
-                              class="d-inline">
-
-                            <button class="btn btn-sm btn-success">
-                                Approve
-                            </button>
-                        </form>
-
-                        <form method="POST"
-                              action="/admin/loans/{{ r.id }}/decide/reject"
-                              class="d-inline">
-
-                            <button class="btn btn-sm btn-danger">
-                                Reject
-                            </button>
-                        </form>
-
-                    {% elif r.status == 'Approved' and r.balance > 0 %}
-
-                        <form method="POST"
-                              action="/admin/loans/{{ r.id }}/repay"
-                              class="d-flex gap-1">
-
-                            <input
-                                class="form-control form-control-sm"
-                                name="amount"
-                                type="number"
-                                min="1"
-                                max="{{ r.balance }}"
-                                step="1"
-                                placeholder="Amount"
-                                required
-                                style="width:100px"
-                            >
-
-                            <button class="btn btn-sm btn-primary">
-                                Repay
-                            </button>
-
-                        </form>
-
-                    {% elif r.status == 'Cleared' %}
-
-                        <span class="text-success">Fully Repaid</span>
-
-                    {% endif %}
-
-                </td>
-
-            </tr>
-
-            {% else %}
-
-            <tr>
-                <td colspan="9" class="text-center">
-                    No loans yet.
-                </td>
-            </tr>
-
-            {% endfor %}
-
-        </tbody>
-
-    </table>
 </div>
+
+<p class="text-muted">
+    Monthly interest rate: {{ rate }}%.
+    Interest is calculated on the original approved loan amount.
+</p>
+
+<hr>
+
+<h5 class="mb-3">Loan Applications</h5>
+
+{% for r in rows %}
+
+<div class="card mb-4">
+
+    <div class="card-body">
+
+        <!-- Member and Loan Details -->
+        <div class="d-flex justify-content-between flex-wrap gap-2">
+
+            <div>
+                <h5 class="mb-1">{{ r.name }}</h5>
+
+                <div class="text-muted small">
+                    Loan ID: {{ r.id }}
+                </div>
+            </div>
+
+            {% if r.status == 'Pending' %}
+                <span class="badge bg-warning text-dark">Pending</span>
+            {% elif r.status == 'Approved' %}
+                <span class="badge bg-success">Approved</span>
+            {% else %}
+                <span class="badge bg-danger">Rejected</span>
+            {% endif %}
+
+        </div>
+
+        <hr>
+
+        <div class="row g-2">
+
+            <div class="col-md-4">
+                <small class="text-muted">Requested Amount</small>
+                <div>
+                    <strong>
+                        ₹{{ "%.2f"|format(r.requested) }}
+                    </strong>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <small class="text-muted">Repayment Period</small>
+                <div><strong>{{ r.months }} months</strong></div>
+            </div>
+
+            <div class="col-md-4">
+                <small class="text-muted">Purpose</small>
+                <div><strong>{{ r.purpose }}</strong></div>
+            </div>
+
+        </div>
+
+        {% if r.status == 'Pending' %}
+
+            <hr>
+
+            <div class="alert alert-info">
+                Suggested maximum approval:
+                <strong>₹{{ "%.2f"|format(r.suggest) }}</strong>
+                <br>
+                Available fund:
+                <strong>₹{{ "%.2f"|format(pool.available) }}</strong>
+            </div>
+
+            <!-- Approve Loan -->
+            <form
+                method="POST"
+                action="/admin/loans/{{ r.id }}/decide/approve"
+                class="border rounded p-3 mb-2"
+            >
+
+                <label class="form-label">
+                    Approved Amount (₹)
+                </label>
+
+                <input
+                    type="number"
+                    name="approved_amount"
+                    class="form-control mb-3"
+                    min="100"
+                    max="{{ r.requested }}"
+                    step="0.01"
+                    value="{{ r.suggest }}"
+                    required
+                >
+
+                <button type="submit" class="btn btn-success">
+                    Approve Loan
+                </button>
+
+            </form>
+
+            <!-- Reject Loan -->
+            <form
+                method="POST"
+                action="/admin/loans/{{ r.id }}/decide/reject"
+                onsubmit="return confirm('Are you sure you want to reject this loan?');"
+            >
+
+                <button type="submit" class="btn btn-danger">
+                    Reject Loan
+                </button>
+
+            </form>
+
+        {% elif r.status == 'Approved' %}
+
+            <hr>
+
+            <div class="row g-2 mb-3">
+
+                <div class="col-md-4">
+                    <small class="text-muted">Approved Amount</small>
+                    <h6>₹{{ "%.2f"|format(r.amount) }}</h6>
+                </div>
+
+                <div class="col-md-4">
+                    <small class="text-muted">Principal Repaid</small>
+                    <h6>₹{{ "%.2f"|format(r.repaid) }}</h6>
+                </div>
+
+                <div class="col-md-4">
+                    <small class="text-muted">Outstanding Balance</small>
+                    <h6>₹{{ "%.2f"|format(r.balance) }}</h6>
+                </div>
+
+                <div class="col-md-4">
+                    <small class="text-muted">Total Interest</small>
+                    <h6>
+                        ₹{{ "%.2f"|format(r.total_interest or 0) }}
+                    </h6>
+                </div>
+
+            </div>
+
+            <!-- Installment Schedule -->
+            {% if r.installments %}
+
+                <details class="mt-3">
+
+                    <summary class="fw-bold">
+                        View Installment Schedule
+                    </summary>
+
+                    <div class="table-responsive mt-3">
+
+                        <table class="table table-bordered table-sm">
+
+                            <thead class="table-light">
+                                <tr>
+                                    <th>No.</th>
+                                    <th>Due Date</th>
+                                    <th>Principal</th>
+                                    <th>Interest</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                {% for i in r.installments %}
+
+                                <tr>
+
+                                    <td>{{ i.installment_no }}</td>
+
+                                    <td>
+                                        {{ i.due_date.strftime('%d %b %Y') }}
+                                    </td>
+
+                                    <td>
+                                        ₹{{ "%.2f"|format(i.principal_part) }}
+                                    </td>
+
+                                    <td>
+                                        ₹{{ "%.2f"|format(i.interest_part) }}
+                                    </td>
+
+                                    <td>
+                                        <strong>
+                                            ₹{{ "%.2f"|format(i.amount_due) }}
+                                        </strong>
+                                    </td>
+
+                                    <td>
+
+                                        {% if i.status == 'Paid' %}
+                                            <span class="badge bg-success">
+                                                Paid
+                                            </span>
+
+                                        {% elif i.due_date < today %}
+                                            <span class="badge bg-danger">
+                                                Overdue
+                                            </span>
+
+                                        {% else %}
+                                            <span class="badge bg-warning text-dark">
+                                                Pending
+                                            </span>
+                                        {% endif %}
+
+                                    </td>
+
+                                    <td>
+
+                                        {% if i.status == 'Pending' %}
+
+                                            <form
+                                                method="POST"
+                                                action="/admin/installments/{{ i.id }}/pay"
+                                                onsubmit="return confirm('Record this installment as paid?');"
+                                            >
+
+                                                <button
+                                                    type="submit"
+                                                    class="btn btn-sm btn-primary"
+                                                >
+                                                    Record Payment
+                                                </button>
+
+                                            </form>
+
+                                        {% else %}
+
+                                            <span class="text-success">
+                                                Completed
+                                            </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </details>
+
+            {% endif %}
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% else %}
+
+<div class="alert alert-info">
+    No loan applications are available.
+</div>
+
+{% endfor %}
 
 {% endblock %}

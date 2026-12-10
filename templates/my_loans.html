@@ -4,66 +4,154 @@
 <h3>My Loans</h3>
 
 <div class="card p-3 my-3" style="max-width:320px">
-    <small class="text-muted">Total outstanding balance</small>
-    <h3 class="mb-0">₹{{ total_balance }}</h3>
+    <small class="text-muted">Total outstanding principal</small>
+    <h3 class="mb-0">
+        ₹{{ "%.2f"|format(total_balance) }}
+    </h3>
 </div>
 
-<a class="btn btn-primary btn-sm mb-2" href="/loans/apply">
+<a class="btn btn-primary btn-sm mb-3" href="/loans/apply">
     Apply for a Loan
 </a>
 
-<div class="table-responsive">
-<table class="table table-bordered mt-2">
-    <thead>
-        <tr>
-            <th>#</th>
-            <th>Amount</th>
-            <th>Months</th>
-            <th>Purpose</th>
-            <th>Repaid</th>
-            <th>Balance</th>
-            <th>Status</th>
-        </tr>
-    </thead>
+{% for r in rows %}
 
-    <tbody>
-    {% for r in rows %}
-        <tr>
-            <td>{{ r.id }}</td>
-            <td>₹{{ r.amount }}</td>
-            <td>{{ r.months }}</td>
-            <td>{{ r.purpose }}</td>
-            <td>₹{{ r.repaid }}</td>
+<div class="card mb-3">
+    <div class="card-body">
 
-            <td>
-                {% if r.status == 'Cleared' %}
-                    ₹0.00
-                {% elif r.status == 'Approved' %}
-                    ₹{{ r.balance }}
+        <div class="d-flex justify-content-between flex-wrap gap-1">
+
+            <strong>
+                ₹{{ "%.2f"|format(r.amount) }} · {{ r.months }} months
+            </strong>
+
+            {% if r.status == 'Approved' %}
+                <span class="badge bg-success">Approved</span>
+            {% elif r.status == 'Rejected' %}
+                <span class="badge bg-danger">Rejected</span>
+            {% else %}
+                <span class="badge bg-warning text-dark">Pending</span>
+            {% endif %}
+
+        </div>
+
+        <div class="small text-muted">
+            {{ r.purpose }}
+        </div>
+
+        {% if r.status == 'Pending' %}
+
+            <div class="mt-2">
+                Requested ₹{{ "%.2f"|format(r.requested_amount or r.amount) }}.
+                Waiting for the admin to decide.
+            </div>
+
+        {% elif r.status == 'Approved' %}
+
+            <div class="mt-2 small">
+
+                Repaid principal ₹{{ "%.2f"|format(r.repaid) }}
+
+                · Balance
+
+                {% if r.balance > 0 %}
+                    ₹{{ "%.2f"|format(r.balance) }}
                 {% else %}
-                    -
+                    <span class="text-success">Cleared</span>
                 {% endif %}
-            </td>
 
-            <td>
-                {% if r.status == 'Approved' %}
-                    <span class="badge bg-success">Approved</span>
-                {% elif r.status == 'Rejected' %}
-                    <span class="badge bg-danger">Rejected</span>
-                {% elif r.status == 'Cleared' %}
-                    <span class="badge bg-primary">Cleared</span>
-                {% else %}
-                    <span class="badge bg-warning text-dark">Pending</span>
+                {% if r.total_interest %}
+                    · Total interest ₹{{ "%.2f"|format(r.total_interest) }}
                 {% endif %}
-            </td>
-        </tr>
-    {% else %}
-        <tr>
-            <td colspan="7" class="text-center">No loans yet.</td>
-        </tr>
-    {% endfor %}
-    </tbody>
-</table>
+
+            </div>
+
+            {% if r.installments %}
+
+                <details class="mt-2">
+
+                    <summary>Installment schedule</summary>
+
+                    <div class="table-responsive">
+
+                        <table class="table table-sm table-bordered mt-2">
+
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Due date</th>
+                                    <th>Principal</th>
+                                    <th>Interest</th>
+                                    <th>Installment</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                {% for i in r.installments %}
+
+                                <tr>
+
+                                    <td>{{ i.installment_no }}</td>
+
+                                    <td>
+                                        {{ i.due_date.strftime('%d %b %Y') }}
+                                    </td>
+
+                                    <td>
+                                        ₹{{ "%.2f"|format(i.principal_part) }}
+                                    </td>
+
+                                    <td>
+                                        ₹{{ "%.2f"|format(i.interest_part) }}
+                                    </td>
+
+                                    <td>
+                                        <strong>
+                                            ₹{{ "%.2f"|format(i.amount_due) }}
+                                        </strong>
+                                    </td>
+
+                                    <td>
+
+                                        {% if i.status == 'Paid' %}
+                                            <span class="badge bg-success">Paid</span>
+
+                                        {% elif i.due_date < today %}
+                                            <span class="badge bg-danger">Overdue</span>
+
+                                        {% else %}
+                                            <span class="badge bg-warning text-dark">Pending</span>
+                                        {% endif %}
+
+                                    </td>
+
+                                </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </details>
+
+            {% endif %}
+
+        {% endif %}
+
+    </div>
 </div>
+
+{% else %}
+
+<div class="alert alert-info">
+    You have not applied for any loans yet.
+</div>
+
+{% endfor %}
 
 {% endblock %}
