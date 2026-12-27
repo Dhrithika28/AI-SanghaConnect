@@ -1,50 +1,337 @@
 {% extends "base.html" %}
+
 {% block content %}
 
-<h3>Apply for a Loan</h3>
+<style>
+.loan-page {
+    padding: 20px 5px 45px;
+    color: #292f4c;
+}
 
-<p class="text-muted">
-    Loans come from the Sangha's common contributions.
-    Interest is fixed at {{ rate|float }}% per month of the loan amount,
-    added to every monthly installment.
-</p>
+.loan-banner {
+    background: linear-gradient(120deg, #343b75, #6656a5, #8974bd);
+    border-radius: 22px;
+    padding: 32px;
+    color: white;
+    margin-bottom: 30px;
+    position: relative;
+    overflow: hidden;
+}
 
-<form method="POST" class="card p-3 mt-3" style="max-width:460px">
+.loan-banner:after {
+    content: "₹";
+    position: absolute;
+    right: 45px;
+    top: -45px;
+    font-size: 190px;
+    font-weight: 800;
+    opacity: .08;
+}
 
-    <label class="form-label">Amount (₹)</label>
-    <input
-        class="form-control mb-2"
-        id="amount"
-        name="amount"
-        type="number"
-        min="100"
-        max="100000"
-        step="1"
-        required
-    >
+.loan-banner h3 {
+    font-size: 27px;
+    font-weight: 750;
+    margin-bottom: 10px;
+}
 
-    <label class="form-label">Repayment period</label>
-    <select class="form-select mb-2" id="months" name="months" required>
-        {% for t in tenures %}
-            <option value="{{ t }}">{{ t }} months</option>
-        {% endfor %}
-    </select>
+.loan-banner p {
+    color: #e4dffa;
+    font-size: 14px;
+    margin: 0;
+    max-width: 550px;
+    line-height: 1.7;
+}
 
-    <label class="form-label">Purpose</label>
-    <input
-        class="form-control mb-3"
-        name="purpose"
-        maxlength="200"
-        required
-    >
+.loan-layout {
+    max-width: 950px;
+    margin: auto;
+}
 
-    <div class="border rounded p-2 mb-3 small" id="preview">
-        Enter an amount to see your monthly installment.
+.loan-card {
+    background: #fff;
+    border: 1px solid #f0eff8;
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 7px 28px rgba(44,48,85,.05);
+}
+
+.card-heading {
+    font-size: 20px;
+    font-weight: 750;
+    color: #303654;
+    margin-bottom: 6px;
+}
+
+.card-subtitle {
+    font-size: 13px;
+    color: #989caf;
+    margin-bottom: 25px;
+}
+
+.loan-card label {
+    font-size: 13px;
+    font-weight: 650;
+    color: #505675;
+    margin-bottom: 9px;
+}
+
+.loan-card .form-control,
+.loan-card .form-select {
+    border: 1px solid #e7e6f0;
+    border-radius: 11px;
+    padding: 13px;
+    font-size: 14px;
+    color: #343955;
+    background-color: #fff;
+}
+
+.loan-card .form-control:focus,
+.loan-card .form-select:focus {
+    border-color: #8170c5;
+    box-shadow: 0 0 0 3px rgba(129,112,197,.12);
+}
+
+.amount-wrapper {
+    position: relative;
+}
+
+.rupee-symbol {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #7565b1;
+    font-weight: 750;
+    font-size: 17px;
+}
+
+.amount-wrapper input {
+    padding-left: 37px !important;
+}
+
+.interest-note {
+    background: #f5f2ff;
+    border: 1px solid #eae5ff;
+    border-radius: 12px;
+    padding: 14px;
+    color: #6556a6;
+    font-size: 12px;
+    line-height: 1.7;
+    margin-bottom: 22px;
+}
+
+.preview-card {
+    background: linear-gradient(145deg, #f6f3ff, #f8faff);
+    border: 1px solid #eae6fa;
+    border-radius: 17px;
+    padding: 22px;
+    margin-top: 22px;
+    min-height: 120px;
+}
+
+.preview-title {
+    color: #6556a6;
+    font-size: 14px;
+    font-weight: 750;
+    margin-bottom: 15px;
+}
+
+.preview-empty {
+    color: #9696a9;
+    font-size: 13px;
+    margin: 0;
+}
+
+.preview-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid #e9e5f4;
+    font-size: 13px;
+    color: #73758e;
+}
+
+.preview-row strong {
+    color: #3d4263;
+    text-align: right;
+}
+
+.monthly-highlight {
+    background: #fff;
+    border-radius: 13px;
+    padding: 16px;
+    margin-top: 15px;
+    text-align: center;
+    box-shadow: 0 3px 12px rgba(70,60,120,.05);
+}
+
+.monthly-highlight span {
+    display: block;
+    color: #9292a8;
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.monthly-highlight strong {
+    font-size: 27px;
+    font-weight: 800;
+    color: #6556a6;
+}
+
+.loan-submit {
+    width: 100%;
+    background: linear-gradient(110deg, #6556a6, #8973c4);
+    color: white;
+    border: none;
+    border-radius: 11px;
+    padding: 14px;
+    font-size: 14px;
+    font-weight: 700;
+    margin-top: 22px;
+    transition: .3s;
+}
+
+.loan-submit:hover {
+    background: #51448c;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(101,86,166,.2);
+}
+
+.loan-footer {
+    text-align: center;
+    font-size: 11px;
+    color: #a1a2b1;
+    margin-top: 18px;
+}
+
+@media(max-width:576px) {
+    .loan-banner {
+        padding: 25px 20px;
+    }
+
+    .loan-banner h3 {
+        font-size: 22px;
+    }
+
+    .loan-card {
+        padding: 19px;
+    }
+
+    .monthly-highlight strong {
+        font-size: 24px;
+    }
+}
+</style>
+
+<div class="loan-page">
+
+    <div class="loan-banner">
+        <h3>Apply for a Loan ✨</h3>
+        <p>
+            Need financial support? Apply for a Sangha loan
+            and manage your repayment through a simple process.
+        </p>
     </div>
 
-    <button class="btn btn-primary">Submit Request</button>
+    <div class="loan-layout">
 
-</form>
+        <div class="loan-card">
+
+            <h5 class="card-heading">Loan Application</h5>
+
+            <p class="card-subtitle">
+                Fill in the details below to submit your loan request.
+            </p>
+
+            <div class="interest-note">
+                <strong>ⓘ Loan Interest Information</strong>
+                <br>
+                Interest rate: {{ rate|float }}% per month
+                on the original loan amount.
+                <br>
+                Interest is added to every monthly installment.
+            </div>
+
+            <form method="POST">
+
+                <div class="mb-4">
+                    <label class="form-label">Loan Amount</label>
+
+                    <div class="amount-wrapper">
+                        <span class="rupee-symbol">₹</span>
+
+                        <input
+                            class="form-control"
+                            id="amount"
+                            name="amount"
+                            type="number"
+                            min="100"
+                            max="100000"
+                            step="1"
+                            placeholder="Enter loan amount"
+                            required
+                        >
+                    </div>
+
+                    <small class="text-muted mt-2 d-block">
+                        Minimum ₹100 · Maximum ₹1,00,000
+                    </small>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">Repayment Period</label>
+
+                    <select class="form-select" id="months" name="months" required>
+                        {% for t in tenures %}
+                            <option value="{{ t }}">{{ t }} Months</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Purpose of Loan</label>
+
+                    <input
+                        class="form-control"
+                        name="purpose"
+                        maxlength="200"
+                        placeholder="Example: Education, Medical, Personal..."
+                        required
+                    >
+
+                    <small class="text-muted mt-2 d-block">
+                        Briefly explain why you need the loan.
+                    </small>
+                </div>
+
+                <div class="preview-card" id="preview">
+                    <div class="preview-title">
+                        ✦ Repayment Summary
+                    </div>
+
+                    <p class="preview-empty">
+                        Enter your loan amount to see your estimated
+                        monthly installment.
+                    </p>
+                </div>
+
+                <button type="submit" class="btn loan-submit">
+                    Submit Loan Application →
+                </button>
+
+                <div class="loan-footer">
+                    Your loan request will be submitted for review.
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
 
 <script>
 const RATE = {{ rate|float }};
@@ -59,26 +346,70 @@ function calc() {
     const n = parseInt(mon.value);
 
     if (!a || !n) {
-        box.textContent =
-            "Enter an amount to see your monthly installment.";
+        box.innerHTML = `
+            <div class="preview-title">
+                ✦ Repayment Summary
+            </div>
+
+            <p class="preview-empty">
+                Enter your loan amount to see your estimated
+                monthly installment.
+            </p>
+        `;
         return;
     }
 
     const p = a / n;
     const i = a * RATE / 100;
 
-    box.innerHTML =
-        "Monthly principal: ₹" + p.toFixed(2) +
-        "<br>Fixed interest each month: ₹" + i.toFixed(2) +
-        "<br><strong>Monthly installment: ₹" +
-        (p + i).toFixed(2) + "</strong>" +
-        "<br>Total interest: ₹" + (i * n).toFixed(2) +
-        "<br>Total to repay: ₹" + (a + i * n).toFixed(2);
+    const monthly = p + i;
+    const totalInterest = i * n;
+    const total = a + totalInterest;
+
+    box.innerHTML = `
+        <div class="preview-title">
+            ✦ Repayment Summary
+        </div>
+
+        <div class="preview-row">
+            <span>Loan Amount</span>
+            <strong>₹${a.toFixed(2)}</strong>
+        </div>
+
+        <div class="preview-row">
+            <span>Repayment Period</span>
+            <strong>${n} Months</strong>
+        </div>
+
+        <div class="preview-row">
+            <span>Monthly Principal</span>
+            <strong>₹${p.toFixed(2)}</strong>
+        </div>
+
+        <div class="preview-row">
+            <span>Monthly Interest</span>
+            <strong>₹${i.toFixed(2)}</strong>
+        </div>
+
+        <div class="preview-row">
+            <span>Total Interest</span>
+            <strong>₹${totalInterest.toFixed(2)}</strong>
+        </div>
+
+        <div class="preview-row">
+            <span>Total Repayment</span>
+            <strong>₹${total.toFixed(2)}</strong>
+        </div>
+
+        <div class="monthly-highlight">
+            <span>YOUR MONTHLY INSTALLMENT</span>
+            <strong>₹${monthly.toFixed(2)}</strong>
+        </div>
+    `;
 }
 
 amt.addEventListener("input", calc);
 mon.addEventListener("change", calc);
-
 </script>
 
 {% endblock %}

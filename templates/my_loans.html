@@ -1,85 +1,422 @@
 {% extends "base.html" %}
+
 {% block content %}
 
-<h3>My Loans</h3>
+<style>
+.loans-page {
+    padding: 15px 5px 40px;
+    color: #303654;
+}
 
-<div class="card p-3 my-3" style="max-width:320px">
-    <small class="text-muted">Total outstanding principal</small>
-    <h3 class="mb-0">
-        ₹{{ "%.2f"|format(total_balance) }}
-    </h3>
-</div>
+.loans-banner {
+    background: linear-gradient(120deg, #343b75, #6656a5, #8974bd);
+    padding: 32px;
+    border-radius: 22px;
+    color: white;
+    margin-bottom: 28px;
+}
 
-<a class="btn btn-primary btn-sm mb-3" href="/loans/apply">
-    Apply for a Loan
-</a>
+.loans-banner h3 {
+    color: white;
+    font-size: 26px;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
 
-{% for r in rows %}
+.loans-banner p {
+    color: #e8e2fa;
+    font-size: 14px;
+    margin: 0;
+}
 
-<div class="card mb-3">
-    <div class="card-body">
+.loans-layout {
+    max-width: 950px;
+    margin: auto;
+}
 
-        <div class="d-flex justify-content-between flex-wrap gap-1">
+.balance-card {
+    background: linear-gradient(120deg, #f5f2ff, #eeebff);
+    border: 1px solid #e5def8;
+    border-radius: 19px;
+    padding: 24px;
+    margin-bottom: 22px;
+    box-shadow: 0 6px 20px rgba(80, 65, 140, .05);
+}
 
-            <strong>
-                ₹{{ "%.2f"|format(r.amount) }} · {{ r.months }} months
-            </strong>
+.balance-label {
+    color: #77748f;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
 
-            {% if r.status == 'Approved' %}
-                <span class="badge bg-success">Approved</span>
-            {% elif r.status == 'Rejected' %}
-                <span class="badge bg-danger">Rejected</span>
-            {% else %}
-                <span class="badge bg-warning text-dark">Pending</span>
-            {% endif %}
+.balance-amount {
+    color: #343b75;
+    font-size: 30px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.balance-icon {
+    width: 52px;
+    height: 52px;
+    background: white;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+}
+
+.apply-loan-btn {
+    display: inline-block;
+    background: linear-gradient(110deg, #6556a6, #8973c4);
+    color: white;
+    text-decoration: none;
+    padding: 12px 19px;
+    border-radius: 11px;
+    font-size: 13px;
+    font-weight: 700;
+    transition: .3s;
+    margin-bottom: 25px;
+}
+
+.apply-loan-btn:hover {
+    background: #51448c;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(101, 86, 166, .2);
+}
+
+.loan-section-title {
+    color: #343b75;
+    font-size: 19px;
+    font-weight: 750;
+    margin-bottom: 17px;
+}
+
+.loan-card {
+    background: white;
+    border: 1px solid #efedf7;
+    border-radius: 19px;
+    margin-bottom: 18px;
+    box-shadow: 0 6px 23px rgba(44, 48, 85, .05);
+    transition: .25s;
+    overflow: hidden;
+}
+
+.loan-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgba(44, 48, 85, .09);
+}
+
+.loan-card-body {
+    padding: 23px;
+}
+
+.loan-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.loan-amount {
+    color: #343b75;
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.loan-duration {
+    display: block;
+    color: #999caf;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.loan-purpose {
+    color: #777b91;
+    font-size: 13px;
+    margin-bottom: 16px;
+}
+
+.loan-status {
+    display: inline-block;
+    padding: 7px 13px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.status-approved {
+    background: #e6f7ed;
+    color: #24834c;
+}
+
+.status-rejected {
+    background: #fff0f0;
+    color: #c34d55;
+}
+
+.status-pending {
+    background: #fff4d9;
+    color: #9b7015;
+}
+
+.loan-info-box {
+    background: #f7f5fc;
+    border: 1px solid #efedf7;
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 13px;
+    color: #656982;
+    line-height: 1.8;
+}
+
+.loan-balance {
+    color: #343b75;
+    font-weight: 750;
+}
+
+.loan-details {
+    margin-top: 17px;
+    border-top: 1px solid #f0eef6;
+    padding-top: 15px;
+}
+
+.loan-details summary {
+    color: #6556a6;
+    font-size: 13px;
+    font-weight: 750;
+    cursor: pointer;
+    padding: 5px 0;
+}
+
+.loan-details summary:hover {
+    color: #343b75;
+}
+
+.installment-table {
+    margin-top: 15px;
+    font-size: 12px;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.installment-table thead th {
+    background: #f5f2ff;
+    color: #6556a6;
+    padding: 12px;
+    font-weight: 700;
+    border-bottom: 1px solid #e9e4f5;
+}
+
+.installment-table tbody td {
+    color: #555b78;
+    padding: 11px;
+}
+
+.empty-loans {
+    background: white;
+    border: 1px dashed #d9d2ed;
+    border-radius: 18px;
+    padding: 40px 20px;
+    text-align: center;
+    color: #989caf;
+}
+
+.empty-loans-icon {
+    font-size: 38px;
+    margin-bottom: 12px;
+}
+
+.empty-loans h5 {
+    color: #343b75;
+    font-weight: 750;
+}
+
+@media(max-width:576px) {
+    .loans-banner {
+        padding: 24px 20px;
+    }
+
+    .loans-banner h3 {
+        font-size: 22px;
+    }
+
+    .loan-card-body {
+        padding: 17px;
+    }
+
+    .balance-card {
+        padding: 19px;
+    }
+}
+</style>
+
+<div class="loans-page">
+
+    <div class="loans-banner">
+        <h3>💰 My Loans</h3>
+        <p>
+            Track your loan applications, repayment progress
+            and upcoming installment details.
+        </p>
+    </div>
+
+    <div class="loans-layout">
+
+        <!-- Outstanding Balance -->
+
+        <div class="balance-card">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <div>
+                    <div class="balance-label">
+                        TOTAL OUTSTANDING PRINCIPAL
+                    </div>
+
+                    <h3 class="balance-amount">
+                        ₹{{ "%.2f"|format(total_balance) }}
+                    </h3>
+                </div>
+
+                <div class="balance-icon">
+                    💳
+                </div>
+
+            </div>
 
         </div>
 
-        <div class="small text-muted">
-            {{ r.purpose }}
-        </div>
+        <!-- Apply Loan Button -->
 
-        {% if r.status == 'Pending' %}
+        <a class="apply-loan-btn" href="/loans/apply">
+            + Apply for a Loan
+        </a>
 
-            <div class="mt-2">
-                Requested ₹{{ "%.2f"|format(r.requested_amount or r.amount) }}.
-                Waiting for the admin to decide.
-            </div>
+        <h5 class="loan-section-title">
+            📋 Your Loan Applications
+        </h5>
 
-        {% elif r.status == 'Approved' %}
+        {% for r in rows %}
 
-            <div class="mt-2 small">
+        <div class="loan-card">
 
-                Repaid principal ₹{{ "%.2f"|format(r.repaid) }}
+            <div class="loan-card-body">
 
-                · Balance
+                <!-- Loan Header -->
 
-                {% if r.balance > 0 %}
-                    ₹{{ "%.2f"|format(r.balance) }}
-                {% else %}
-                    <span class="text-success">Cleared</span>
-                {% endif %}
+                <div class="loan-top">
 
-                {% if r.total_interest %}
-                    · Total interest ₹{{ "%.2f"|format(r.total_interest) }}
-                {% endif %}
+                    <div>
+                        <div class="loan-amount">
+                            ₹{{ "%.2f"|format(r.amount) }}
+                        </div>
 
-            </div>
+                        <span class="loan-duration">
+                            📅 {{ r.months }} Months
+                        </span>
+                    </div>
 
-            {% if r.installments %}
+                    <div>
 
-                <details class="mt-2">
+                        {% if r.status == 'Approved' %}
+                            <span class="loan-status status-approved">
+                                ✓ Approved
+                            </span>
 
-                    <summary>Installment schedule</summary>
+                        {% elif r.status == 'Rejected' %}
+                            <span class="loan-status status-rejected">
+                                ✕ Rejected
+                            </span>
+
+                        {% else %}
+                            <span class="loan-status status-pending">
+                                ◷ Pending
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+                <div class="loan-purpose">
+                    🎯 Purpose: {{ r.purpose }}
+                </div>
+
+                <!-- Pending Loan -->
+
+                {% if r.status == 'Pending' %}
+
+                <div class="loan-info-box">
+                    <strong>Application Status</strong>
+                    <br>
+                    Requested Amount:
+                    <strong>
+                        ₹{{ "%.2f"|format(r.requested_amount or r.amount) }}
+                    </strong>
+                    <br>
+                    Your loan application is waiting for the admin to decide.
+                </div>
+
+                <!-- Approved Loan -->
+
+                {% elif r.status == 'Approved' %}
+
+                <div class="loan-info-box">
+
+                    <div>
+                        Repaid Principal:
+                        <strong>
+                            ₹{{ "%.2f"|format(r.repaid) }}
+                        </strong>
+                    </div>
+
+                    <div>
+                        Outstanding Balance:
+
+                        <span class="loan-balance">
+                            {% if r.balance > 0 %}
+                                ₹{{ "%.2f"|format(r.balance) }}
+                            {% else %}
+                                <span class="text-success">Cleared ✓</span>
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    {% if r.total_interest %}
+                    <div>
+                        Total Interest:
+                        <strong>
+                            ₹{{ "%.2f"|format(r.total_interest) }}
+                        </strong>
+                    </div>
+                    {% endif %}
+
+                </div>
+
+                <!-- Installment Schedule -->
+
+                {% if r.installments %}
+
+                <details class="loan-details">
+
+                    <summary>
+                        📅 View Installment Schedule
+                    </summary>
 
                     <div class="table-responsive">
 
-                        <table class="table table-sm table-bordered mt-2">
+                        <table class="table table-bordered installment-table">
 
                             <thead>
                                 <tr>
                                     <th>#</th>
-                                    <th>Due date</th>
+                                    <th>Due Date</th>
                                     <th>Principal</th>
                                     <th>Interest</th>
                                     <th>Installment</th>
@@ -139,19 +476,35 @@
 
                 </details>
 
-            {% endif %}
+                {% endif %}
 
-        {% endif %}
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-loans">
+            <div class="empty-loans-icon">💰</div>
+
+            <h5>No Loan Applications Yet</h5>
+
+            <p class="mb-0">
+                You have not applied for any loans yet.
+                Start your application whenever you need financial support.
+            </p>
+
+            <a href="/loans/apply" class="apply-loan-btn mt-3 mb-0">
+                Apply for a Loan →
+            </a>
+        </div>
+
+        {% endfor %}
 
     </div>
+
 </div>
-
-{% else %}
-
-<div class="alert alert-info">
-    You have not applied for any loans yet.
-</div>
-
-{% endfor %}
 
 {% endblock %}

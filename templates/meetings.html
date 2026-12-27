@@ -1,29 +1,443 @@
 {% extends "base.html" %}
+
 {% block content %}
-<h3>Meetings</h3>
-{% if session['role'] == 'admin' %}
-<form method="POST" action="/admin/meetings/new" class="card p-3 my-3">
-  <input class="form-control mb-2" name="title" placeholder="Title" maxlength="200" required>
-  <div class="row g-2 mb-2">
-    <div class="col"><input class="form-control" name="meet_date" type="date" required></div>
-    <div class="col"><input class="form-control" name="meet_time" type="time" required></div>
-  </div>
-  <input class="form-control mb-2" name="venue" placeholder="Venue" maxlength="200" required>
-  <textarea class="form-control mb-2" name="agenda" rows="2" placeholder="Agenda" required></textarea>
-  <input class="form-control mb-2" name="link" placeholder="Online link (optional, https://...)" maxlength="300">
-  <button class="btn btn-primary">Schedule Meeting</button>
-</form>
-{% endif %}
-{% for m in rows %}
-<div class="card mb-2"><div class="card-body">
-  <h5>{{ m.title }}</h5>
-  <p class="mb-1">📅 {{ m.meet_date.strftime('%d %b %Y') }} &nbsp; 🕒 {{ m.time_text }}</p>
-  <p class="mb-1">📍 {{ m.venue }}</p>
-  <p class="mb-1">{{ m.agenda }}</p>
-  {% if m.minutes %}<p class="mb-1" style="white-space:pre-line"><strong>Minutes:</strong> {{ m.minutes }}</p>{% endif %}
-  {% if session['role'] == 'admin' %}<a href="/admin/meetings/{{ m.id }}" class="btn btn-sm btn-outline-primary mt-1">Minutes and attendance</a>{% endif %}
-  
-  {% if m.link %}<a href="{{ m.link }}" target="_blank" rel="noopener">Join online</a>{% endif %}
-</div></div>
-{% else %}<p class="text-muted mt-3">No meetings scheduled.</p>{% endfor %}
+
+<style>
+.meetings-page {
+    padding: 15px 5px 40px;
+    color: #303654;
+}
+
+.meetings-banner {
+    background: linear-gradient(120deg, #343b75, #6656a5, #8974bd);
+    padding: 32px;
+    border-radius: 22px;
+    color: white;
+    margin-bottom: 28px;
+}
+
+.meetings-banner h3 {
+    color: white;
+    font-size: 26px;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.meetings-banner p {
+    color: #e8e2fa;
+    font-size: 14px;
+    margin: 0;
+    line-height: 1.7;
+}
+
+.meetings-layout {
+    max-width: 950px;
+    margin: auto;
+}
+
+.meeting-form-card,
+.meeting-card {
+    background: white;
+    border: 1px solid #efedf7;
+    border-radius: 19px;
+    padding: 24px;
+    box-shadow: 0 7px 25px rgba(44, 48, 85, .05);
+}
+
+.meeting-form-card {
+    margin-bottom: 30px;
+}
+
+.meeting-section-title {
+    font-size: 19px;
+    font-weight: 750;
+    color: #343b75;
+    margin-bottom: 7px;
+}
+
+.meeting-section-subtitle {
+    font-size: 13px;
+    color: #989caf;
+    margin-bottom: 22px;
+}
+
+.meetings-page .form-label {
+    font-size: 13px;
+    font-weight: 650;
+    color: #454968;
+}
+
+.meetings-page .form-control {
+    border: 1px solid #e7e4f0;
+    border-radius: 11px;
+    padding: 11px 13px;
+    font-size: 13px;
+}
+
+.meetings-page .form-control:focus {
+    border-color: #8973c4;
+    box-shadow: 0 0 0 3px rgba(137, 115, 196, .12);
+}
+
+.schedule-btn {
+    width: 100%;
+    background: linear-gradient(110deg, #6556a6, #8973c4);
+    color: white;
+    border: none;
+    border-radius: 11px;
+    padding: 13px;
+    font-size: 14px;
+    font-weight: 700;
+    transition: .3s;
+}
+
+.schedule-btn:hover {
+    background: #51448c;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(101, 86, 166, .2);
+}
+
+.meeting-list-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 17px;
+}
+
+.meeting-list-heading h5 {
+    color: #343b75;
+    font-weight: 750;
+    margin: 0;
+}
+
+.meeting-count {
+    background: #f0edff;
+    color: #6556a6;
+    padding: 7px 13px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.meeting-card {
+    margin-bottom: 16px;
+    transition: .25s;
+}
+
+.meeting-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 28px rgba(44, 48, 85, .09);
+    border-color: #ded6f2;
+}
+
+.meeting-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 16px;
+}
+
+.meeting-card h5 {
+    color: #343b75;
+    font-size: 18px;
+    font-weight: 750;
+    margin: 0;
+}
+
+.meeting-icon {
+    width: 43px;
+    height: 43px;
+    min-width: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f0edff;
+    border-radius: 13px;
+    font-size: 20px;
+}
+
+.meeting-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.meeting-info span {
+    background: #f7f5fc;
+    color: #6556a6;
+    padding: 8px 12px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.meeting-venue {
+    color: #555b78;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.meeting-agenda {
+    background: #f8f7fc;
+    border-left: 3px solid #8973c4;
+    padding: 13px 15px;
+    border-radius: 8px;
+    color: #626781;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 15px;
+}
+
+.meeting-minutes {
+    background: #f0faf4;
+    border: 1px solid #d9f0e2;
+    border-radius: 11px;
+    padding: 14px;
+    color: #397452;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 15px;
+}
+
+.meeting-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.meeting-action-btn {
+    display: inline-block;
+    background: #f0edff;
+    color: #6556a6;
+    text-decoration: none;
+    padding: 9px 14px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.meeting-action-btn:hover {
+    background: #6556a6;
+    color: white;
+}
+
+.join-btn {
+    background: linear-gradient(110deg, #6556a6, #8973c4);
+    color: white;
+}
+
+.join-btn:hover {
+    background: #51448c;
+    color: white;
+}
+
+.empty-meetings {
+    text-align: center;
+    background: white;
+    border: 1px dashed #d9d2ed;
+    border-radius: 18px;
+    padding: 45px 20px;
+    color: #989caf;
+}
+
+.empty-meetings .empty-icon {
+    font-size: 38px;
+    margin-bottom: 12px;
+}
+
+.empty-meetings h5 {
+    color: #343b75;
+    font-weight: 700;
+}
+
+@media(max-width:576px) {
+    .meetings-banner {
+        padding: 24px 20px;
+    }
+
+    .meetings-banner h3 {
+        font-size: 22px;
+    }
+
+    .meeting-form-card,
+    .meeting-card {
+        padding: 18px;
+    }
+
+    .meeting-card-header {
+        gap: 8px;
+    }
+}
+</style>
+
+<div class="meetings-page">
+
+    <div class="meetings-banner">
+        <h3>📅 Meetings</h3>
+        <p>
+            Stay connected with your community. View upcoming meetings,
+            check agendas and join online sessions.
+        </p>
+    </div>
+
+    <div class="meetings-layout">
+
+        {% if session['role'] == 'admin' %}
+
+        <div class="meeting-form-card">
+
+            <h5 class="meeting-section-title">✨ Schedule a New Meeting</h5>
+            <p class="meeting-section-subtitle">
+                Create a meeting and share its details with your members.
+            </p>
+
+            <form method="POST" action="/admin/meetings/new">
+
+                <label class="form-label">Meeting Title</label>
+                <input
+                    class="form-control mb-3"
+                    name="title"
+                    placeholder="Enter meeting title"
+                    maxlength="200"
+                    required>
+
+                <div class="row g-3 mb-3">
+
+                    <div class="col-md-6">
+                        <label class="form-label">Meeting Date</label>
+                        <input
+                            class="form-control"
+                            name="meet_date"
+                            type="date"
+                            required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Meeting Time</label>
+                        <input
+                            class="form-control"
+                            name="meet_time"
+                            type="time"
+                            required>
+                    </div>
+
+                </div>
+
+                <label class="form-label">Venue</label>
+                <input
+                    class="form-control mb-3"
+                    name="venue"
+                    placeholder="Enter meeting venue"
+                    maxlength="200"
+                    required>
+
+                <label class="form-label">Meeting Agenda</label>
+                <textarea
+                    class="form-control mb-3"
+                    name="agenda"
+                    rows="3"
+                    placeholder="What will be discussed in this meeting?"
+                    required></textarea>
+
+                <label class="form-label">Online Meeting Link <span class="text-muted">(Optional)</span></label>
+                <input
+                    class="form-control mb-3"
+                    name="link"
+                    placeholder="https://..."
+                    maxlength="300">
+
+                <button type="submit" class="btn schedule-btn">
+                    + Schedule Meeting
+                </button>
+
+            </form>
+
+        </div>
+
+        {% endif %}
+
+        <div class="meeting-list-heading">
+            <h5>📌 Meeting Schedule</h5>
+            <span class="meeting-count">Community Meetings</span>
+        </div>
+
+        {% for m in rows %}
+
+        <div class="meeting-card">
+
+            <div class="meeting-card-header">
+
+                <div>
+                    <h5>{{ m.title }}</h5>
+                </div>
+
+                <div class="meeting-icon">📅</div>
+
+            </div>
+
+            <div class="meeting-info">
+                <span>📅 {{ m.meet_date.strftime('%d %b %Y') }}</span>
+                <span>🕒 {{ m.time_text }}</span>
+            </div>
+
+            <p class="meeting-venue">
+                📍 <strong>Venue:</strong> {{ m.venue }}
+            </p>
+
+            <div class="meeting-agenda">
+                <strong>📋 Agenda</strong><br>
+                {{ m.agenda }}
+            </div>
+
+            {% if m.minutes %}
+            <div class="meeting-minutes" style="white-space:pre-line">
+                <strong>✓ Meeting Minutes</strong><br>
+                {{ m.minutes }}
+            </div>
+            {% endif %}
+
+            <div class="meeting-actions">
+
+                {% if session['role'] == 'admin' %}
+                <a href="/admin/meetings/{{ m.id }}" class="meeting-action-btn">
+                    📝 Minutes & Attendance
+                </a>
+                {% endif %}
+
+                {% if m.link %}
+                <a
+                    href="{{ m.link }}"
+                    target="_blank"
+                    rel="noopener"
+                    class="meeting-action-btn join-btn">
+                    Join Online →
+                </a>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-meetings">
+            <div class="empty-icon">📅</div>
+            <h5>No Meetings Scheduled</h5>
+            <p class="mb-0">
+                There are no meetings available right now.
+                Please check again later.
+            </p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
 {% endblock %}

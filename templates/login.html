@@ -2,30 +2,167 @@
 
 {% block content %}
 
-<h3>Login</h3>
+<style>
+.login-page, .login-page * { box-sizing: border-box; }
+.login-page {
+    min-height: 85vh; display: flex; align-items: center; justify-content: center;
+    padding: 32px 16px; border-radius: 24px;
+    background:
+        radial-gradient(circle at 12% 15%, #dcd6ff 0, transparent 40%),
+        radial-gradient(circle at 88% 85%, #ffdcef 0, transparent 40%),
+        #f5f4ff;
+}
+.login-page .login-wrapper {
+    width: 100%; max-width: 1020px; min-height: 600px;
+    display: grid; grid-template-columns: 1.05fr 1fr;
+    background: #fff; border-radius: 28px; overflow: hidden;
+    box-shadow: 0 30px 70px rgba(55, 40, 130, .18);
+    animation: login-rise .6s ease both;
+}
 
-<form method="POST">
+/* Brand panel */
+.login-page .login-brand {
+    position: relative; overflow: hidden; color: #fff; padding: 56px 44px;
+    display: flex; flex-direction: column; justify-content: center;
+    background: linear-gradient(150deg, #1f2670 0%, #5536b8 55%, #a35bd6 100%);
+}
+.login-page .login-brand::before, .login-page .login-brand::after {
+    content: ""; position: absolute; border-radius: 50%; filter: blur(8px);
+    animation: login-float 9s ease-in-out infinite alternate;
+}
+.login-page .login-brand::before {
+    width: 280px; height: 280px; top: -100px; right: -90px;
+    background: rgba(255, 140, 200, .28);
+}
+.login-page .login-brand::after {
+    width: 240px; height: 240px; bottom: -110px; left: -80px;
+    background: rgba(120, 190, 255, .25); animation-delay: -4s;
+}
+.login-page .brand-content { position: relative; z-index: 1; }
+.login-page .brand-icon {
+    width: 72px; height: 72px; display: grid; place-items: center; font-size: 38px;
+    border-radius: 20px; margin-bottom: 24px;
+    background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.28);
+}
+.login-page .login-brand h1 { color: #fff; font-size: 34px; font-weight: 800; line-height: 1.2; margin: 0 0 14px; }
+.login-page .login-brand p { color: #e9e5ff; font-size: 16px; line-height: 1.7; margin: 0; }
+.login-page .brand-feature { list-style: none; padding: 0; margin: 32px 0 0; display: grid; gap: 12px; }
+.login-page .brand-feature li {
+    display: flex; align-items: center; gap: 12px; padding: 12px 16px; font-size: 14px; font-weight: 600;
+    border-radius: 14px; background: rgba(255,255,255,.11); border: 1px solid rgba(255,255,255,.18);
+    transition: transform .25s, background .25s;
+}
+.login-page .brand-feature li:hover { transform: translateX(6px); background: rgba(255,255,255,.2); }
 
-    <input
-        class="form-control mb-2"
-        name="email"
-        type="email"
-        placeholder="Email"
-        required>
+/* Form panel */
+.login-page .login-form-section { padding: 56px 48px; display: flex; flex-direction: column; justify-content: center; }
+.login-page h2 { color: #222451; font-size: 30px; font-weight: 800; margin: 0 0 8px; }
+.login-page .login-subtitle { color: #6d6f8c; margin: 0 0 30px; }
+.login-page .login-label { display: block; font-weight: 600; font-size: 14px; color: #3b3d5c; margin-bottom: 8px; }
+.login-page .field { position: relative; margin-bottom: 20px; }
+.login-page .login-input {
+    width: 100%; padding: 14px 16px; font-size: 16px; color: #222451; outline: none;
+    border: 1.5px solid #e1dff2; border-radius: 14px; background: #f9f9ff;
+    transition: border-color .25s, box-shadow .25s, background .25s;
+}
+.login-page .login-input:focus { border-color: #6d4bd8; background: #fff; box-shadow: 0 0 0 4px rgba(109,75,216,.14); }
+.login-page .field.has-toggle .login-input { padding-right: 72px; }
+.login-page .toggle-password {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    border: 0; background: transparent; color: #6540c8; font-size: 13px; font-weight: 700;
+    padding: 8px 10px; border-radius: 8px; cursor: pointer;
+}
+.login-page .toggle-password:hover { background: #efeaff; }
+.login-page .login-button {
+    width: 100%; margin-top: 6px; padding: 15px; border: 0; border-radius: 14px; cursor: pointer;
+    color: #fff; font-size: 16px; font-weight: 700;
+    background: linear-gradient(120deg, #3f4cc0, #7a48d4, #b154c9, #3f4cc0); background-size: 300% 100%;
+    box-shadow: 0 8px 20px rgba(100,70,200,.28);
+    transition: background-position .6s, transform .2s, box-shadow .2s;
+}
+.login-page .login-button:hover { background-position: 60% 0; transform: translateY(-2px); box-shadow: 0 14px 28px rgba(100,70,200,.36); }
+.login-page .login-button:active { transform: translateY(0); }
+.login-page button:focus-visible, .login-page a:focus-visible { outline: 3px solid #f0a5d5; outline-offset: 2px; }
+.login-page .register-link { text-align: center; margin-top: 26px; color: #6d6f8c; }
+.login-page .register-link a { color: #6540c8; font-weight: 700; text-decoration: none; }
+.login-page .register-link a:hover { text-decoration: underline; }
+.login-page .login-footer { text-align: center; color: #8a8ca6; font-size: 12px; margin-top: 30px; }
 
-    <input
-        class="form-control mb-2"
-        name="password"
-        type="password"
-        placeholder="Password"
-        required>
+@keyframes login-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes login-float { to { transform: translate(-25px, 30px) scale(1.12); } }
 
-    <button class="btn btn-primary">
-        Login
-    </button>
+@media (max-width: 750px) {
+    .login-page { padding: 16px 10px; }
+    .login-page .login-wrapper { grid-template-columns: 1fr; min-height: 0; }
+    .login-page .login-brand { padding: 30px 24px; text-align: center; }
+    .login-page .brand-icon { margin: 0 auto 16px; width: 60px; height: 60px; font-size: 30px; }
+    .login-page .login-brand h1 { font-size: 26px; }
+    .login-page .brand-feature { display: none; }
+    .login-page .login-form-section { padding: 32px 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .login-page *, .login-page *::before, .login-page *::after { animation: none !important; transition: none !important; }
+}
+</style>
 
-</form>
+<div class="login-page">
+    <div class="login-wrapper">
 
-<a href="/register">New member? Register</a>
+        <div class="login-brand">
+            <div class="brand-content">
+                <div class="brand-icon" aria-hidden="true">🌸</div>
+                <h1>AI Sangha Connect</h1>
+                <p>Together we grow, support and empower our community through technology.</p>
+                <ul class="brand-feature">
+                    <li><span aria-hidden="true">✨</span> Community Connection</li>
+                    <li><span aria-hidden="true">🤝</span> Member Support</li>
+                    <li><span aria-hidden="true">💜</span> Smart Financial Management</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="login-form-section">
+            <h2>Welcome Back!</h2>
+            <p class="login-subtitle">Sign in to continue to your account.</p>
+
+            <form method="POST">
+                <label class="login-label" for="email">Email Address</label>
+                <div class="field">
+                    <input class="login-input" id="email" name="email" type="email"
+                           placeholder="Enter your email" autocomplete="email" required>
+                </div>
+
+                <label class="login-label" for="password">Password</label>
+                <div class="field has-toggle">
+                    <input class="login-input" id="password" name="password" type="password"
+                           placeholder="Enter your password" autocomplete="current-password" required>
+                    <button type="button" class="toggle-password" aria-controls="password">Show</button>
+                </div>
+
+                <button type="submit" class="login-button">Login →</button>
+            </form>
+
+            <div class="register-link">
+                Don't have an account?
+                <a href="/register">Create Account</a>
+            </div>
+
+            <div class="login-footer">© AI Sangha Connect | Connecting Communities</div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+(function () {
+    var button = document.querySelector('.login-page .toggle-password');
+    var input = document.getElementById('password');
+    button.addEventListener('click', function () {
+        var hidden = input.type === 'password';
+        input.type = hidden ? 'text' : 'password';
+        button.textContent = hidden ? 'Hide' : 'Show';
+    });
+})();
+</script>
 
 {% endblock %}

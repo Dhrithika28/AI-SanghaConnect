@@ -1,41 +1,294 @@
 {% extends "base.html" %}
+
 {% block content %}
-<h3>Member Feedback</h3>
-<div class="d-flex flex-wrap gap-2 my-3">
-  <a class="btn btn-sm {{ 'btn-primary' if not current else 'btn-outline-primary' }}" href="/admin/feedback">All</a>
-  {% for s in statuses %}
-  <a class="btn btn-sm {{ 'btn-primary' if current == s else 'btn-outline-primary' }}" href="/admin/feedback?status={{ s }}">{{ s }}</a>
-  {% endfor %}
-</div>
-{% for f in rows %}
-<div class="card mb-3"><div class="card-body">
-  <div class="d-flex justify-content-between flex-wrap gap-1">
-    <strong>{{ f.subject }}</strong>
-    <span class="badge {% if f.status == 'Resolved' %}bg-success{% elif f.status == 'In Progress' %}bg-info text-dark{% else %}bg-warning text-dark{% endif %}">{{ f.status }}</span>
-  </div>
-  <small class="text-muted">{{ f.name }} · {{ f.category }} · {{ f.created_at.strftime('%d %b %Y, %I:%M %p') }}</small>
-  {% if f.payment_id %}
-  <div class="small mt-1">Payment: {{ f.month }}, UTR {{ f.utr }}, {{ f.pay_status }}
-    {% if f.pay_status == 'Pending' %}<a href="/admin/payments">Open verification queue</a>{% endif %}</div>
-  {% endif %}
-  {% if f.message %}<p class="mt-2 mb-1" style="white-space:pre-line">{{ f.message }}</p>{% endif %}
-  {% if f.voice_file %}<audio controls preload="none" class="w-100 my-1" src="/voice/feedback/{{ f.voice_file }}"></audio>{% endif %}
-  {% if f.admin_reply or f.reply_voice %}
-  <div class="border-start border-3 ps-2 mt-2">
-    <small class="text-muted">Your reply</small>
-    {% if f.admin_reply %}<p class="mb-1" style="white-space:pre-line">{{ f.admin_reply }}</p>{% endif %}
-    {% if f.reply_voice %}<audio controls preload="none" class="w-100" src="/voice/feedback/{{ f.reply_voice }}"></audio>{% endif %}
-  </div>
-  {% endif %}
-  <form method="POST" action="/admin/feedback/{{ f.id }}/reply" enctype="multipart/form-data" class="mt-3">
-    <textarea class="form-control mb-2" name="reply" rows="2" maxlength="2000" placeholder="Type a reply, or record one below"></textarea>
-    {% include "_voice_box.html" %}
-    <div class="d-flex gap-2 flex-wrap">
-      <select class="form-select w-auto" name="status"><option>In Progress</option><option>Resolved</option></select>
-      <button class="btn btn-primary">Send reply</button>
+
+<style>
+.feedback-page {
+    padding: 20px 5px;
+}
+
+.feedback-header {
+    background: linear-gradient(135deg, #3446a8, #8255c7);
+    color: white;
+    padding: 25px;
+    border-radius: 18px;
+    margin-bottom: 25px;
+}
+
+.feedback-header h2 {
+    margin: 0;
+    font-weight: 700;
+}
+
+.feedback-header p {
+    margin: 7px 0 0;
+    opacity: 0.9;
+}
+
+.filter-box {
+    background: white;
+    padding: 18px;
+    border-radius: 15px;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+}
+
+.filter-btn {
+    display: inline-block;
+    padding: 8px 17px;
+    margin: 4px;
+    border-radius: 20px;
+    text-decoration: none;
+    background: #f0edff;
+    color: #5143a5;
+    font-weight: 600;
+}
+
+.filter-btn.active,
+.filter-btn:hover {
+    background: #5143a5;
+    color: white;
+}
+
+.feedback-card {
+    background: white;
+    border-radius: 17px;
+    padding: 22px;
+    margin-bottom: 20px;
+    box-shadow: 0 5px 18px rgba(0,0,0,0.07);
+    border: 1px solid #eeeaff;
+}
+
+.feedback-card h5 {
+    color: #303b78;
+    font-weight: 700;
+}
+
+.feedback-meta {
+    color: #777;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.feedback-message {
+    background: #f7f6ff;
+    padding: 15px;
+    border-radius: 12px;
+    margin: 15px 0;
+    white-space: pre-wrap;
+}
+
+.payment-box {
+    background: #eef5ff;
+    border-radius: 12px;
+    padding: 15px;
+    margin: 15px 0;
+}
+
+.reply-box {
+    background: #f8f9ff;
+    padding: 18px;
+    border-radius: 13px;
+    margin-top: 18px;
+}
+
+.reply-box textarea,
+.reply-box select {
+    border-radius: 10px;
+}
+
+.voice-box {
+    background: #fff;
+    border: 1px solid #e5e1f5 !important;
+    border-radius: 12px;
+    padding: 12px !important;
+}
+
+.feedback-card audio {
+    max-width: 100%;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 20px;
+    background: #e9e5ff;
+    color: #5143a5;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+@media(max-width: 600px) {
+    .feedback-card {
+        padding: 15px;
+    }
+
+    .feedback-header {
+        padding: 20px;
+    }
+}
+</style>
+
+<div class="feedback-page">
+
+    <div class="feedback-header">
+        <h2>💬 Member Feedback</h2>
+        <p>View feedback, listen to voice messages and respond to members.</p>
     </div>
-  </form>
-</div></div>
-{% else %}<p class="text-muted">No feedback found.</p>{% endfor %}
+
+    <div class="filter-box">
+        <h5>Filter Feedback</h5>
+
+        <a href="/admin/feedback"
+           class="filter-btn {% if not current %}active{% endif %}">
+            All
+        </a>
+
+        {% for s in statuses %}
+        <a href="/admin/feedback?status={{ s }}"
+           class="filter-btn {% if current == s %}active{% endif %}">
+            {{ s }}
+        </a>
+        {% endfor %}
+    </div>
+
+    {% if rows %}
+
+        {% for f in rows %}
+
+        <div class="feedback-card">
+
+            <div class="d-flex justify-content-between flex-wrap gap-2">
+
+                <div>
+                    <h5>{{ f.subject }}</h5>
+
+                    <div class="feedback-meta">
+                        👤 {{ f.name }} |
+                        📂 {{ f.category }} |
+                        📅 {{ f.created_at.strftime('%d %b %Y, %I:%M %p') }}
+                    </div>
+                </div>
+
+                <div>
+                    <span class="status-badge">
+                        {{ f.status }}
+                    </span>
+                </div>
+
+            </div>
+
+            {% if f.payment_id or f.month or f.utr or f.pay_status %}
+
+            <div class="payment-box">
+                <h6>💳 Payment Information</h6>
+
+                {% if f.payment_id %}
+                <p><strong>Payment ID:</strong> {{ f.payment_id }}</p>
+                {% endif %}
+
+                {% if f.month %}
+                <p><strong>Month:</strong> {{ f.month }}</p>
+                {% endif %}
+
+                {% if f.utr %}
+                <p><strong>UTR:</strong> {{ f.utr }}</p>
+                {% endif %}
+
+                {% if f.pay_status %}
+                <p><strong>Payment Status:</strong> {{ f.pay_status }}</p>
+                {% endif %}
+
+                <a href="/admin/payments"
+                   class="btn btn-sm btn-primary">
+                    View Payments
+                </a>
+            </div>
+
+            {% endif %}
+
+            <h6>Member Message</h6>
+
+            <div class="feedback-message">
+                {{ f.message }}
+            </div>
+
+            {% if f.voice_file %}
+            <div class="mb-3">
+                <strong>🎤 Voice Message</strong>
+                <audio controls class="w-100 mt-2">
+                    <source src="/voice/feedback/{{ f.voice_file }}">
+                </audio>
+            </div>
+            {% endif %}
+
+            {% if f.admin_reply %}
+            <div class="alert alert-success mt-3">
+                <strong>Admin Reply:</strong>
+                <p class="mb-0 mt-2">{{ f.admin_reply }}</p>
+            </div>
+            {% endif %}
+
+            <div class="reply-box">
+
+                <h6>✍️ Reply to Member</h6>
+
+                <form method="POST"
+                      action="/admin/feedback/{{ f.id }}/reply"
+                      enctype="multipart/form-data">
+
+                    <label class="form-label mt-2">
+                        Your Reply
+                    </label>
+
+                    <textarea
+                        name="reply"
+                        class="form-control mb-3"
+                        rows="3"
+                        placeholder="Write your reply here..."
+                    >{{ f.admin_reply or '' }}</textarea>
+
+                    <label class="form-label">
+                        Update Status
+                    </label>
+
+                    <select name="status" class="form-select mb-3">
+                        {% for s in statuses %}
+                        <option value="{{ s }}"
+                            {% if f.status == s %}selected{% endif %}>
+                            {{ s }}
+                        </option>
+                        {% endfor %}
+                    </select>
+
+                    <label class="form-label">
+                        Optional Voice Reply
+                    </label>
+
+                    {% include "_voice_box.html" %}
+
+                    <button type="submit" class="btn btn-primary mt-3">
+                        Send Reply
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="alert alert-info text-center">
+            No feedback available.
+        </div>
+
+    {% endif %}
+
+</div>
+
 {% include "_voice_script.html" %}
+
 {% endblock %}

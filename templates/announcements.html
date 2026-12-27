@@ -1,21 +1,270 @@
 {% extends "base.html" %}
 {% block content %}
-<h3>Announcements</h3>
-{% if session['role'] == 'admin' %}
-<form method="POST" action="/admin/announcements/new" enctype="multipart/form-data" class="card p-3 my-3">
-  <input class="form-control mb-2" name="title" placeholder="Title" maxlength="200" required>
-  <textarea class="form-control mb-2" name="message" rows="3" placeholder="Type a message, or record a voice message below"></textarea>
-  {% include "_voice_box.html" %}
-  <button class="btn btn-primary">Post</button>
-</form>
-{% endif %}
-{% for a in rows %}
-<div class="card mb-2"><div class="card-body">
-  <h5>{{ a.title }}</h5>
-  {% if a.message %}<p style="white-space:pre-line">{{ a.message }}</p>{% endif %}
-  {% if a.voice_file %}<audio controls preload="none" class="w-100 mb-2" src="/voice/announcements/{{ a.voice_file }}"></audio>{% endif %}
-  <small class="text-muted">{{ a.author or 'Admin' }} · {{ a.created_at.strftime('%d %b %Y, %I:%M %p') }}</small>
-</div></div>
-{% else %}<p class="text-muted mt-3">No announcements yet.</p>{% endfor %}
+
+<style>
+.announcement-page {
+    padding: 25px;
+    min-height: 85vh;
+    background: linear-gradient(135deg, #f0edff, #f8f3ff);
+    border-radius: 20px;
+}
+
+.announcement-header {
+    padding: 30px;
+    color: white;
+    border-radius: 20px;
+    margin-bottom: 28px;
+    background: linear-gradient(120deg, #17165f, #4930ae, #8752df);
+    box-shadow: 0 12px 30px rgba(73,48,174,0.2);
+}
+
+.announcement-header h2 {
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.announcement-header p {
+    color: #e9e3ff;
+    margin: 0;
+}
+
+.announcement-heading {
+    color: #29205f;
+    font-weight: 800;
+    margin: 25px 0 18px;
+}
+
+.announcement-form {
+    background: white;
+    border: none;
+    border-radius: 18px;
+    padding: 25px;
+    margin-bottom: 30px;
+    box-shadow: 0 7px 25px rgba(54,39,110,0.08);
+}
+
+.announcement-page .form-control {
+    border: 1.5px solid #e3def1;
+    border-radius: 11px;
+    padding: 12px 14px;
+}
+
+.announcement-page .form-control:focus {
+    border-color: #8050d5;
+    box-shadow: 0 0 0 3px rgba(128,80,213,0.1);
+}
+
+.announcement-page label {
+    color: #39345f;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.post-button {
+    border: none;
+    border-radius: 11px;
+    padding: 12px 25px;
+    color: white;
+    font-weight: 700;
+    background: linear-gradient(110deg, #5141c8, #9750df);
+    box-shadow: 0 7px 18px rgba(105,66,193,0.2);
+    transition: 0.3s;
+}
+
+.post-button:hover {
+    transform: translateY(-2px);
+    color: white;
+    box-shadow: 0 10px 22px rgba(105,66,193,0.3);
+}
+
+.announcement-card {
+    background: white;
+    border: none;
+    border-radius: 17px;
+    margin-bottom: 18px;
+    overflow: hidden;
+    box-shadow: 0 6px 22px rgba(54,39,110,0.07);
+    transition: 0.3s;
+}
+
+.announcement-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 27px rgba(54,39,110,0.12);
+}
+
+.announcement-card-body {
+    padding: 24px;
+}
+
+.announcement-title {
+    color: #302466;
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 13px;
+}
+
+.announcement-message {
+    color: #625d78;
+    line-height: 1.8;
+    font-size: 15px;
+    margin-bottom: 17px;
+    overflow-wrap: anywhere;
+}
+
+.announcement-audio {
+    border-radius: 12px;
+    background: #f5f1ff;
+    padding: 12px;
+    margin-bottom: 15px;
+}
+
+.announcement-audio audio {
+    width: 100%;
+}
+
+.announcement-meta {
+    border-top: 1px solid #eeeaf6;
+    padding-top: 14px;
+    color: #9690a8;
+    font-size: 13px;
+}
+
+.announcement-meta span {
+    color: #6844c6;
+    font-weight: 700;
+}
+
+.empty-announcements {
+    background: white;
+    padding: 45px 20px;
+    border-radius: 17px;
+    text-align: center;
+    color: #89839f;
+    box-shadow: 0 6px 22px rgba(54,39,110,0.06);
+}
+
+@media (max-width: 600px) {
+    .announcement-page {
+        padding: 12px;
+    }
+
+    .announcement-header {
+        padding: 23px 18px;
+    }
+
+    .announcement-form {
+        padding: 18px;
+    }
+
+    .announcement-card-body {
+        padding: 18px;
+    }
+}
+</style>
+
+<div class="announcement-page">
+
+    <div class="announcement-header">
+        <h2>📢 Announcements</h2>
+        <p>Stay connected with the latest Sangha community updates.</p>
+    </div>
+
+    {% if session['role'] == 'admin' %}
+
+    <h5 class="announcement-heading">✨ Create New Announcement</h5>
+
+    <form method="POST"
+          action="/admin/announcements/new"
+          enctype="multipart/form-data"
+          class="announcement-form">
+
+        <label>Announcement Title</label>
+
+        <input
+            class="form-control mb-3"
+            name="title"
+            placeholder="Enter announcement title"
+            maxlength="200"
+            required
+        >
+
+        <label>Message</label>
+
+        <textarea
+            class="form-control mb-3"
+            name="message"
+            rows="4"
+            placeholder="Write your announcement here..."
+        ></textarea>
+
+        <label>Voice Message (Optional)</label>
+
+        {% include "_voice_box.html" %}
+
+        <button type="submit" class="post-button mt-3">
+            📤 Publish Announcement
+        </button>
+
+    </form>
+
+    {% endif %}
+
+    <h5 class="announcement-heading">💜 Latest Updates</h5>
+
+    {% for a in rows %}
+
+    <div class="announcement-card">
+
+        <div class="announcement-card-body">
+
+            <div class="announcement-title">
+                📌 {{ a.title }}
+            </div>
+
+            {% if a.message %}
+            <div class="announcement-message" style="white-space: pre-line;">
+                {{ a.message }}
+            </div>
+            {% endif %}
+
+            {% if a.voice_file %}
+            <div class="announcement-audio">
+
+                <small class="text-muted d-block mb-2">
+                    🎤 Voice Announcement
+                </small>
+
+                <audio
+                    controls
+                    preload="none"
+                    src="/voice/announcements/{{ a.voice_file }}"
+                ></audio>
+
+            </div>
+            {% endif %}
+
+            <div class="announcement-meta">
+                👤 <span>{{ a.author or 'Admin' }}</span>
+                &nbsp; · &nbsp;
+                🕒 {{ a.created_at.strftime('%d %b %Y, %I:%M %p') }}
+            </div>
+
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-announcements">
+        <div style="font-size: 45px;">📭</div>
+        <h5 class="mt-3">No Announcements Yet</h5>
+        <p class="mb-0">Community updates will appear here.</p>
+    </div>
+
+    {% endfor %}
+
+</div>
+
 {% include "_voice_script.html" %}
+
 {% endblock %}

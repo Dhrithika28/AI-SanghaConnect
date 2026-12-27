@@ -1,58 +1,229 @@
 {% extends "base.html" %}
+
 {% block content %}
 
-<h3>Payments Waiting for Verification</h3>
+<style>
+.payment-page {
+    padding-bottom: 25px;
+}
 
-<div class="table-responsive">
-  <table class="table table-striped mt-3">
-    <thead>
-      <tr>
-        <th>Member</th>
-        <th>Month</th>
-        <th>Amount</th>
-        <th>UTR</th>
-        <th>Submitted</th>
-        <th>Action</th>
-      </tr>
-    </thead>
+.payment-banner {
+    background: linear-gradient(135deg, #6556a6, #9b85d2);
+    color: white;
+    padding: 28px;
+    border-radius: 20px;
+    margin-bottom: 25px;
+    box-shadow: 0 7px 20px rgba(101, 86, 166, 0.15);
+}
 
-    <tbody>
-      {% for r in rows %}
-      <tr>
-        <td>{{ r.name }}</td>
-        <td>{{ r.month }}</td>
-        <td>₹{{ r.amount }}</td>
-        <td>{{ r.utr }}</td>
-        <td>{{ r.submitted_at.strftime('%d %b %Y') }}</td>
+.payment-banner h3 {
+    font-weight: 700;
+    margin-bottom: 8px;
+}
 
-        <td>
-          <form method="POST"
-                action="/admin/payments/{{ r.id }}/verify"
-                class="d-inline">
-            <button class="btn btn-sm btn-success">
-              Verify
-            </button>
-          </form>
+.payment-banner p {
+    margin: 0;
+    opacity: 0.9;
+}
 
-          <form method="POST"
-                action="/admin/payments/{{ r.id }}/reject"
-                class="d-inline">
-            <button class="btn btn-sm btn-danger">
-              Reject
-            </button>
-          </form>
-        </td>
-      </tr>
+.payment-card {
+    background: white;
+    border: 1px solid #eee9fa;
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: 0 5px 20px rgba(70, 55, 120, 0.07);
+}
 
-      {% else %}
-      <tr>
-        <td colspan="6" class="text-center">
-          Nothing to verify.
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+.payment-table {
+    margin-bottom: 0;
+    vertical-align: middle;
+}
+
+.payment-table thead th {
+    background: #f3efff;
+    color: #49416f;
+    font-weight: 700;
+    padding: 15px;
+    border: none;
+    white-space: nowrap;
+}
+
+.payment-table tbody td {
+    padding: 16px 15px;
+    color: #49465e;
+    border-color: #f0edf7;
+}
+
+.payment-table tbody tr:hover {
+    background: #faf8ff;
+}
+
+.member-name {
+    font-weight: 600;
+    color: #343654;
+}
+
+.amount-text {
+    color: #6556a6;
+    font-weight: 700;
+}
+
+.utr-text {
+    font-size: 13px;
+    color: #77738c;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.verify-btn,
+.reject-btn {
+    border: none;
+    border-radius: 9px;
+    padding: 8px 15px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.verify-btn {
+    background: #e8f7ee;
+    color: #218653;
+}
+
+.verify-btn:hover {
+    background: #218653;
+    color: white;
+    transform: translateY(-2px);
+}
+
+.reject-btn {
+    background: #fff0f0;
+    color: #d9534f;
+}
+
+.reject-btn:hover {
+    background: #d9534f;
+    color: white;
+    transform: translateY(-2px);
+}
+
+.empty-state {
+    padding: 35px !important;
+    text-align: center;
+    color: #858198 !important;
+    font-size: 15px;
+}
+
+.empty-icon {
+    font-size: 32px;
+    display: block;
+    margin-bottom: 8px;
+}
+
+@media (max-width: 576px) {
+    .payment-banner {
+        padding: 22px;
+    }
+
+    .payment-card {
+        padding: 12px;
+    }
+
+    .payment-table thead th,
+    .payment-table tbody td {
+        padding: 12px 9px;
+        font-size: 13px;
+    }
+
+    .verify-btn,
+    .reject-btn {
+        padding: 7px 10px;
+    }
+}
+</style>
+
+<div class="payment-page">
+
+    <div class="payment-banner">
+        <h3>💳 Payment Verification</h3>
+        <p>Review member payment submissions and verify or reject them.</p>
+    </div>
+
+    <div class="payment-card">
+
+        <h5 class="mb-3" style="color:#343654; font-weight:700;">
+            Payments Waiting for Verification
+        </h5>
+
+        <div class="table-responsive">
+            <table class="table payment-table">
+
+                <thead>
+                    <tr>
+                        <th>Member</th>
+                        <th>Month</th>
+                        <th>Amount</th>
+                        <th>UTR</th>
+                        <th>Submitted</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for r in rows %}
+                    <tr>
+                        <td class="member-name">{{ r.name }}</td>
+
+                        <td>{{ r.month }}</td>
+
+                        <td class="amount-text">₹{{ r.amount }}</td>
+
+                        <td class="utr-text">{{ r.utr }}</td>
+
+                        <td>{{ r.submitted_at.strftime('%d %b %Y') }}</td>
+
+                        <td>
+                            <div class="action-buttons">
+
+                                <form method="POST"
+                                      action="/admin/payments/{{ r.id }}/verify"
+                                      class="d-inline">
+                                    <button type="submit" class="verify-btn">
+                                        ✓ Verify
+                                    </button>
+                                </form>
+
+                                <form method="POST"
+                                      action="/admin/payments/{{ r.id }}/reject"
+                                      class="d-inline">
+                                    <button type="submit" class="reject-btn">
+                                        ✕ Reject
+                                    </button>
+                                </form>
+
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            <span class="empty-icon">🎉</span>
+                            Nothing to verify. All payments are up to date!
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+
 </div>
 
 {% endblock %}

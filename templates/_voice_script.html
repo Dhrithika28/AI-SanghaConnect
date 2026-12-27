@@ -1,70 +1,130 @@
-<script>
+\<script>
 document.querySelectorAll(".voice-box").forEach(function (box) {
-  const rec = box.querySelector(".vRec"), stop = box.querySelector(".vStop");
-  const del = box.querySelector(".vDel"), time = box.querySelector(".vTime");
-  const play = box.querySelector(".vPlay"), msg = box.querySelector(".vMsg");
-  const fileIn = box.querySelector(".vFile");
-  const MAX = 60;
-  let mr = null, chunks = [], stream = null, timer = null, secs = 0;
 
-  function release() {
-    clearInterval(timer);
-    if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
-  }
+&#x20;   const rec = box.querySelector(".vRec");
+&#x20;   const stop = box.querySelector(".vStop");
+&#x20;   const del = box.querySelector(".vDel");
+&#x20;   const time = box.querySelector(".vTime");
+&#x20;   const play = box.querySelector(".vPlay");
+&#x20;   const msg = box.querySelector(".vMsg");
+&#x20;   const fileIn = box.querySelector(".vFile");
 
-  rec.onclick = async function () {
-    msg.textContent = "";
-    if (!navigator.mediaDevices || !window.MediaRecorder) {
-      msg.textContent = "Voice recording is not supported in this browser. Please type your message.";
-      return;
-    }
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    } catch (e) {
-      msg.textContent = "Microphone not available or permission denied.";
-      return;
-    }
-    chunks = [];
-    mr = new MediaRecorder(stream);
-    mr.ondataavailable = function (e) { if (e.data.size > 0) chunks.push(e.data); };
-    mr.onstop = function () {
-      release();
-      time.textContent = "";
-      const full = mr.mimeType || "audio/webm";
-      const type = full.split(";")[0];
-      const ext = type.indexOf("ogg") >= 0 ? "ogg" : (type.indexOf("mp4") >= 0 ? "m4a" : "webm");
-      const blob = new Blob(chunks, { type: type });
-      const dt = new DataTransfer();
-      dt.items.add(new File([blob], "voice." + ext, { type: type }));
-      fileIn.files = dt.files;
-      play.src = URL.createObjectURL(blob);
-      play.classList.remove("d-none");
-      del.classList.remove("d-none");
-      rec.classList.remove("d-none");
-      rec.textContent = "🎤 Record again";
-      stop.classList.add("d-none");
-    };
-    mr.start();
-    secs = 0;
-    time.textContent = "Recording 0s";
-    timer = setInterval(function () {
-      secs++;
-      time.textContent = "Recording " + secs + "s";
-      if (secs >= MAX) mr.stop();
-    }, 1000);
-    rec.classList.add("d-none");
-    stop.classList.remove("d-none");
-    del.classList.add("d-none");
-  };
+&#x20;   const MAX = 60;
 
-  stop.onclick = function () { if (mr && mr.state !== "inactive") mr.stop(); };
+&#x20;   let mr = null;
+&#x20;   let chunks = [];
+&#x20;   let stream = null;
+&#x20;   let timer = null;
+&#x20;   let secs = 0;
 
-  del.onclick = function () {
-    fileIn.value = "";
-    play.removeAttribute("src");
-    play.classList.add("d-none");
-    del.classList.add("d-none");
-    rec.textContent = "🎤 Record";
-  };
+&#x20;   function release() {
+&#x20;       clearInterval(timer);
+
+&#x20;       if (stream) {
+&#x20;           stream.getTracks().forEach(function (t) {
+&#x20;               t.stop();
+&#x20;           });
+&#x20;           stream = null;
+&#x20;       }
+&#x20;   }
+
+&#x20;   rec.onclick = async function () {
+&#x20;       msg.textContent = "";
+
+&#x20;       if (!navigator.mediaDevices || !window\.MediaRecorder) {
+&#x20;           msg.textContent = "Voice recording is not supported in this browser.";
+&#x20;           return;
+&#x20;       }
+
+&#x20;       try {
+&#x20;           stream = await navigator.mediaDevices.getUserMedia({
+&#x20;               audio: true
+&#x20;           });
+&#x20;       } catch (e) {
+&#x20;           msg.textContent = "Microphone permission denied or unavailable.";
+&#x20;           return;
+&#x20;       }
+
+&#x20;       chunks = [];
+&#x20;       mr = new MediaRecorder(stream);
+
+&#x20;       mr.ondataavailable = function (e) {
+&#x20;           if (e.data.size > 0) {
+&#x20;               chunks.push(e.data);
+&#x20;           }
+&#x20;       };
+
+&#x20;       mr.onstop = function () {
+&#x20;           release();
+
+&#x20;           time.textContent = "";
+
+&#x20;           const type = (mr.mimeType || "audio/webm").split(";")[0];
+
+&#x20;           const ext = type.includes("ogg")
+&#x20;               ? "ogg"
+&#x20;               : (type.includes("mp4") ? "m4a" : "webm");
+
+&#x20;           const blob = new Blob(chunks, {
+&#x20;               type: type
+&#x20;           });
+
+&#x20;           const dt = new DataTransfer();
+
+&#x20;           dt.items.add(new File([blob], "voice." + ext, {
+&#x20;               type: type
+&#x20;           }));
+
+&#x20;           fileIn.files = dt.files;
+
+&#x20;           play.src = URL.createObjectURL(blob);
+&#x20;           play.classList.remove("d-none");
+
+&#x20;           del.classList.remove("d-none");
+
+&#x20;           rec.classList.remove("d-none");
+&#x20;           rec.textContent = "🎤 Record again";
+
+&#x20;           stop.classList.add("d-none");
+&#x20;       };
+
+&#x20;       mr.start();
+
+&#x20;       secs = 0;
+&#x20;       time.textContent = "Recording 0s";
+
+&#x20;       timer = setInterval(function () {
+&#x20;           secs++;
+
+&#x20;           time.textContent = "Recording " + secs + "s";
+
+&#x20;           if (secs >= MAX && mr && mr.state !== "inactive") {
+&#x20;               mr.stop();
+&#x20;           }
+&#x20;       }, 1000);
+
+&#x20;       rec.classList.add("d-none");
+&#x20;       stop.classList.remove("d-none");
+&#x20;       del.classList.add("d-none");
+&#x20;   };
+
+&#x20;   stop.onclick = function () {
+&#x20;       if (mr && mr.state !== "inactive") {
+&#x20;           mr.stop();
+&#x20;       }
+&#x20;   };
+
+&#x20;   del.onclick = function () {
+&#x20;       fileIn.value = "";
+
+&#x20;       play.removeAttribute("src");
+&#x20;       play.classList.add("d-none");
+
+&#x20;       del.classList.add("d-none");
+
+&#x20;       rec.textContent = "🎤 Record";
+&#x20;       msg.textContent = "";
+&#x20;   };
+
 });
-</script>
+\</script>

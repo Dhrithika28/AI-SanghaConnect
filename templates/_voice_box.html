@@ -1,10 +1,97 @@
+<style>
+.voice-box {
+    background: #f8f6ff;
+    border: 1px solid #e6def8 !important;
+    border-radius: 14px !important;
+    padding: 16px !important;
+    margin-bottom: 15px;
+}
+
+.voice-box .v-title {
+    color: #49416f;
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.voice-box .vRec {
+    background: #fff0f0;
+    color: #d9534f;
+    border: 1px solid #f3caca;
+    border-radius: 9px;
+    font-weight: 600;
+    padding: 7px 14px;
+}
+
+.voice-box .vRec:hover {
+    background: #d9534f;
+    color: white;
+}
+
+.voice-box .vStop {
+    border-radius: 9px;
+    font-weight: 600;
+}
+
+.voice-box .vDel {
+    border-radius: 9px;
+    font-weight: 600;
+}
+
+.voice-box .vTime {
+    color: #6556a6;
+    font-weight: 600;
+}
+
+.voice-box .vPlay {
+    margin-top: 14px !important;
+    width: 100%;
+}
+
+.voice-box .vMsg {
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.voice-box .voice-info {
+    color: #858198;
+    font-size: 12px;
+    margin-top: 9px;
+}
+</style>
+
 <div class="voice-box border rounded p-2 mb-2">
-  <div class="small text-muted mb-1">Voice message (optional, up to 60 seconds)</div>
-  <button type="button" class="btn btn-outline-danger btn-sm vRec">🎤 Record</button>
-  <button type="button" class="btn btn-outline-secondary btn-sm vStop d-none">⏹ Stop</button>
-  <button type="button" class="btn btn-outline-secondary btn-sm vDel d-none">Delete</button>
-  <span class="ms-2 small vTime"></span>
-  <audio class="vPlay d-none w-100 mt-2" controls></audio>
-  <input type="file" name="voice" class="vFile d-none" accept="audio/*">
-  <div class="small text-danger mt-1 vMsg"></div>
+
+    <div class="v-title">
+        🎤 Voice Message
+    </div>
+
+    <div class="small text-muted mb-2">
+        Record an optional voice message (up to 60 seconds).
+    </div>
+
+    <button type="button" class="btn btn-outline-danger btn-sm vRec">
+        🎤 Record
+    </button>
+
+    <button type="button" class="btn btn-outline-secondary btn-sm vStop d-none">
+        ⏹ Stop
+    </button>
+
+    <button type="button" class="btn btn-outline-secondary btn-sm vDel d-none">
+        🗑 Delete
+    </button>
+
+    <span class="ms-2 small vTime"></span>
+
+    <audio class="vPlay d-none w-100 mt-2" controls></audio>
+
+    <input type="file" name="voice" class="vFile d-none" accept="audio/*">
+
+    <div class="small text-danger mt-1 vMsg"></div>
+
+    <div class="voice-info">
+        🔒 Your voice message is submitted along with your form.
+    </div>
+
 </div>

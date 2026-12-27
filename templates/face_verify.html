@@ -1,35 +1,133 @@
 {% extends "base.html" %}
+
 {% block content %}
-<h3>Face Verification</h3>
-<p class="text-muted">Look at the camera, then click Verify. Your photo is not stored.</p>
-<video id="video" autoplay playsinline width="320" height="240" class="border rounded"></video>
-<canvas id="canvas" width="320" height="240" class="d-none"></canvas>
-<div class="mt-2">
-  <button id="verify" class="btn btn-primary">Verify Face</button>
-  <form method="POST" action="/face/skip" class="d-inline">
-    <button class="btn btn-outline-secondary">Use password only</button>
-  </form>
+
+\<style>  .verify-page {     padding: 15px 5px 45px;     color: #303654; }  .verify-banner {     background: linear-gradient(120deg, #343b75, #6656a5, #8974bd);     border-radius: 22px;     padding: 32px;     color: white;     margin-bottom: 30px; }  .verify-banner h3 {     color: white;     font-size: 26px;     font-weight: 800;     margin-bottom: 10px; }  .verify-banner p {     color: #e4dffa;     font-size: 13px;     margin: 0;     line-height: 1.7; }  .verify-layout {     max-width: 750px;     margin: auto; }  .verify-card {     background: white;     border: 1px solid #efedf7;     border-radius: 20px;     padding: 30px;     box-shadow: 0 7px 28px rgba(44, 48, 85, .05); }  .verify-heading {     font-size: 20px;     font-weight: 750;     color: #303654;     margin-bottom: 7px; }  .verify-subtitle {     font-size: 13px;     color: #989caf;     margin-bottom: 24px; }  .camera-area {     background: #f7f5fc;     border: 1px solid #eae6f6;     border-radius: 17px;     padding: 20px;     text-align: center; }  .camera-label {     color: #6556a6;     font-size: 13px;     font-weight: 700;     margin-bottom: 15px; }  .camera-frame {     display: inline-block;     padding: 7px;     background: white;     border: 2px solid #e4def6;     border-radius: 17px;     box-shadow: 0 5px 18px rgba(70, 60, 120, .08);     max-width: 100%; }  #video {     display: block;     width: 100%;     max-width: 420px;     height: auto;     aspect-ratio: 4 / 3;     object-fit: cover;     border-radius: 11px;     background: #292f4c; }  .camera-hint {     color: #9292a8;     font-size: 12px;     margin-top: 14px;     margin-bottom: 0; }  .privacy-note {     background: #f5f2ff;     border: 1px solid #eae5ff;     border-radius: 12px;     padding: 15px;     color: #6556a6;     font-size: 12px;     line-height: 1.8;     margin-top: 20px; }  .verify-actions {     display: flex;     flex-direction: column;     gap: 12px;     margin-top: 23px; }  .verify-btn {     width: 100%;     background: linear-gradient(110deg, #6556a6, #8973c4);     color: white;     border: none;     border-radius: 11px;     padding: 14px;     font-size: 14px;     font-weight: 700;     transition: .3s; }  .verify-btn\:hover {     background: #51448c;     color: white;     transform: translateY(-2px);     box-shadow: 0 6px 15px rgba(101, 86, 166, .2); }  .verify-btn\:disabled {     opacity: .65;     cursor: not-allowed;     transform: none; }  .password-btn {     width: 100%;     background: white;     color: #6556a6;     border: 1px solid #dcd5f1;     border-radius: 11px;     padding: 13px;     font-size: 13px;     font-weight: 650;     transition: .3s; }  .password-btn\:hover {     background: #f5f2ff;     border-color: #8973c4;     color: #51448c; }  #msg {     display: none;     padding: 13px;     border-radius: 11px;     font-size: 13px;     margin-top: 17px;     text-align: center; }  #msg.show {     display: block; }  #msg.info {     background: #f0edff;     color: #6556a6; }  #msg.success {     background: #e9f8ef;     color: #247746; }  #msg.error {     background: #fff0f0;     color: #bd4141; }  .verify-footer {     text-align: center;     color: #a1a2b1;     font-size: 11px;     margin-top: 20px; }  @media(max-width:576px) {      .verify-banner {         padding: 25px 20px;     }      .verify-banner h3 {         font-size: 22px;     }      .verify-card {         padding: 19px;     }      .camera-area {         padding: 12px;     }  }  \</style>
+
+\<div class="verify-page">
+
+
+<!-- Banner -->
+
+<div class="verify-banner">
+
+    <h3>🔐 Face Verification</h3>
+
+    <p>
+        Welcome back! Verify your identity using your registered
+        face or continue securely with your password.
+    </p>
+
 </div>
-<p id="msg" class="mt-2"></p>
-<script>
-const video = document.getElementById("video");
-const msg = document.getElementById("msg");
-navigator.mediaDevices.getUserMedia({ video: true })
-  .then(s => { video.srcObject = s; })
-  .catch(() => { msg.textContent = "Camera not available. Use password only."; });
-document.getElementById("verify").onclick = async () => {
-  const canvas = document.getElementById("canvas");
-  canvas.getContext("2d").drawImage(video, 0, 0, 320, 240);
-  msg.textContent = "Checking... please wait.";
-  try {
-    const r = await fetch("/face/verify", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ image: canvas.toDataURL("image/jpeg", 0.9) })
-    });
-    const d = await r.json();
-    msg.textContent = d.message;
-    if (d.ok) setTimeout(() => { location.href = "/dashboard"; }, 1000);
-  } catch (e) { msg.textContent = "Something went wrong. Try again."; }
-};
-</script>
+
+
+<div class="verify-layout">
+
+    <div class="verify-card">
+
+        <h5 class="verify-heading">
+            Verify Your Identity
+        </h5>
+
+        <p class="verify-subtitle">
+            Position your face in front of the camera and click Verify.
+        </p>
+
+
+        <!-- Camera Preview -->
+
+        <div class="camera-area">
+
+            <div class="camera-label">
+                📷 LIVE CAMERA PREVIEW
+            </div>
+
+            <div class="camera-frame">
+
+                <video
+                    id="video"
+                    autoplay
+                    playsinline
+                    width="320"
+                    height="240">
+                </video>
+
+            </div>
+
+            <canvas
+                id="canvas"
+                width="320"
+                height="240"
+                class="d-none">
+            </canvas>
+
+            <p class="camera-hint">
+                Look directly at the camera for better verification.
+            </p>
+
+        </div>
+
+
+        <!-- Privacy Information -->
+
+        <div class="privacy-note">
+
+            <strong>✦ Your Privacy Matters</strong>
+
+            <br>
+
+            Your photo is not stored by this verification page.
+            The captured image is sent to the verification endpoint
+            to check your identity.
+
+        </div>
+
+
+        <!-- Buttons -->
+
+        <div class="verify-actions">
+
+            <button
+                id="verify"
+                type="button"
+                class="btn verify-btn">
+
+                Verify Face →
+
+            </button>
+
+
+            <form method="POST" action="/face/skip">
+
+                <button
+                    type="submit"
+                    class="btn password-btn">
+
+                    Use Password Only
+
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <!-- Status -->
+
+        <p id="msg" role="status" aria-live="polite"></p>
+
+
+        <div class="verify-footer">
+            Secure authentication · AI Sangha Connect 💜
+        </div>
+
+    </div>
+
+</div>
+
+
+\</div>
+
+\<script>  const video = document.getElementById("video"); const msg = document.getElementById("msg"); const verifyBtn = document.getElementById("verify");  let cameraStream = null;   // Display Status  function showMessage(message, type) {      msg.textContent = message;     msg.className = "show " + type;  }   // Start Camera  async function startCamera() {      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {          showMessage(             "Camera access is not supported. Please use a supported browser and secure connection.",             "error"         );          verifyBtn.disabled = true;         return;      }      try {          cameraStream = await navigator.mediaDevices.getUserMedia({             video: {                 facingMode: "user"             }         });          video.srcObject = cameraStream;      } catch (error) {          showMessage(             "Camera not available. Please allow camera access or use password only.",             "error"         );          verifyBtn.disabled = true;      }  }   // Verify Face  verifyBtn.onclick = async () => {      if (!cameraStream || video.readyState < 2) {          showMessage(             "Camera is not ready. Please wait and try again.",             "error"         );          return;      }      const canvas = document.getElementById("canvas");      canvas.getContext("2d").drawImage(         video,         0,         0,         320,         240     );      showMessage(         "Checking your identity... Please wait.",         "info"     );      verifyBtn.disabled = true;     verifyBtn.textContent = "Verifying...";       try {          const r = await fetch("/face/verify", {              method: "POST",              headers: {                 "Content-Type": "application/json"             },              body: JSON.stringify({                 image: canvas.toDataURL("image/jpeg", 0.9)             })          });           const d = await r.json();          if (!r.ok || !d.ok) {              showMessage(                 d.message || "Face verification failed. Please try again.",                 "error"             );              verifyBtn.disabled = false;             verifyBtn.textContent = "Verify Face →";              return;          }           showMessage(             d.message || "Face verified successfully!",             "success"         );           if (cameraStream) {              cameraStream.getTracks().forEach(track => track.stop());          }           verifyBtn.textContent = "Verified Successfully ✓";           setTimeout(() => {              location.href = "/dashboard";          }, 1000);       } catch (e) {          showMessage(             "Something went wrong. Please try again.",             "error"         );          verifyBtn.disabled = false;         verifyBtn.textContent = "Verify Face →";      }  };   // Start Camera Automatically  startCamera();   // Stop Camera When Leaving Page  window\.addEventListener("beforeunload", () => {      if (cameraStream) {          cameraStream.getTracks().forEach(track => track.stop());      }  });  \</script>
+
 {% endblock %}
