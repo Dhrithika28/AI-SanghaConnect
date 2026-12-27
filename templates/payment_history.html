@@ -1,61 +1,299 @@
 {% extends "base.html" %}
+
 {% block content %}
 
-<h3>My Payments</h3>
+<style>
+.payments-page {
+    padding: 15px 5px 40px;
+    color: #303654;
+}
 
-<div class="table-responsive">
-  <table class="table table-bordered mt-3">
-    <thead>
-      <tr>
-        <th>Month</th>
-        <th>Amount</th>
-        <th>UTR</th>
-        <th>Status</th>
-        <th>Submitted</th>
-        <th>Receipt</th>
-      </tr>
-    </thead>
+.payments-banner {
+    background: linear-gradient(120deg, #343b75, #6656a5, #8974bd);
+    padding: 32px;
+    border-radius: 22px;
+    color: white;
+    margin-bottom: 28px;
+}
 
-    <tbody>
-      {% for r in rows %}
-      <tr>
-        <td>{{ r.month }}</td>
-        <td>₹{{ r.amount }}</td>
-        <td>{{ r.utr }}</td>
+.payments-banner h3 {
+    color: white;
+    font-size: 26px;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
 
-        <td>
-          {% if r.status == 'Verified' %}
-            <span class="badge bg-success">Verified</span>
-          {% elif r.status == 'Rejected' %}
-            <span class="badge bg-danger">Rejected</span>
-          {% else %}
-            <span class="badge bg-warning text-dark">Pending</span>
-          {% endif %}
-        </td>
+.payments-banner p {
+    color: #e8e2fa;
+    font-size: 14px;
+    margin: 0;
+    line-height: 1.7;
+}
 
-        <td>{{ r.submitted_at.strftime('%d %b %Y') }}</td>
+.payments-layout {
+    max-width: 1100px;
+    margin: auto;
+}
 
-        <!-- PDF Receipt Download Button -->
-        <td>
-          {% if r.status == 'Verified' %}
-            <a class="btn btn-sm btn-outline-primary"
-               href="/receipt/{{ r.id }}">
-              Download
-            </a>
-          {% endif %}
-        </td>
+.payments-card {
+    background: white;
+    border: 1px solid #efedf7;
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 7px 28px rgba(44, 48, 85, .05);
+}
 
-      </tr>
+.payments-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
 
-      {% else %}
-      <tr>
-        <td colspan="6" class="text-center">
-          No payments yet.
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+.payments-heading h5 {
+    color: #343b75;
+    font-size: 18px;
+    font-weight: 750;
+    margin: 0;
+}
+
+.payments-label {
+    background: #f0edff;
+    color: #6556a6;
+    padding: 8px 13px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.payments-page .table {
+    vertical-align: middle;
+    margin-bottom: 0;
+}
+
+.payments-page .table thead th {
+    background: #f5f2ff;
+    color: #6556a6;
+    font-size: 12px;
+    font-weight: 750;
+    padding: 15px 13px;
+    border-bottom: 1px solid #eae5f5;
+    white-space: nowrap;
+}
+
+.payments-page .table tbody td {
+    color: #555b78;
+    font-size: 13px;
+    padding: 15px 13px;
+    border-color: #f0eef6;
+    white-space: nowrap;
+}
+
+.payments-page .table tbody tr:hover {
+    background: #faf9ff;
+}
+
+.payment-month {
+    color: #343b75;
+    font-weight: 700;
+}
+
+.payment-amount {
+    color: #343b75;
+    font-weight: 750;
+}
+
+.payment-utr {
+    color: #777b91;
+    font-family: monospace;
+    font-size: 12px;
+}
+
+.payment-status {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.payment-verified {
+    background: #e6f7ed;
+    color: #24834c;
+}
+
+.payment-rejected {
+    background: #fff0f0;
+    color: #c34d55;
+}
+
+.payment-pending {
+    background: #fff4d9;
+    color: #9b7015;
+}
+
+.receipt-btn {
+    display: inline-block;
+    background: #f0edff;
+    color: #6556a6;
+    text-decoration: none;
+    border: 1px solid #e3dcf5;
+    border-radius: 9px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.receipt-btn:hover {
+    background: #6556a6;
+    color: white;
+}
+
+.receipt-unavailable {
+    color: #b0b1bd;
+    font-size: 12px;
+}
+
+.empty-payments {
+    text-align: center;
+    padding: 40px 15px !important;
+    color: #989caf !important;
+}
+
+.empty-icon {
+    display: block;
+    font-size: 36px;
+    margin-bottom: 10px;
+}
+
+@media(max-width:576px) {
+    .payments-banner {
+        padding: 24px 20px;
+    }
+
+    .payments-banner h3 {
+        font-size: 22px;
+    }
+
+    .payments-card {
+        padding: 16px;
+    }
+}
+</style>
+
+<div class="payments-page">
+
+    <div class="payments-banner">
+        <h3>💳 My Payments</h3>
+        <p>
+            View your monthly contributions, check payment verification
+            status and download verified payment receipts.
+        </p>
+    </div>
+
+    <div class="payments-layout">
+
+        <div class="payments-card">
+
+            <div class="payments-heading">
+                <h5>📋 Payment History</h5>
+                <span class="payments-label">My Transactions</span>
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered mt-2">
+
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Amount</th>
+                            <th>UTR Number</th>
+                            <th>Status</th>
+                            <th>Submitted</th>
+                            <th>Receipt</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for r in rows %}
+
+                        <tr>
+                            <td>
+                                <span class="payment-month">{{ r.month }}</span>
+                            </td>
+
+                            <td>
+                                <span class="payment-amount">₹{{ r.amount }}</span>
+                            </td>
+
+                            <td>
+                                <span class="payment-utr">{{ r.utr }}</span>
+                            </td>
+
+                            <td>
+                                {% if r.status == 'Verified' %}
+                                    <span class="payment-status payment-verified">
+                                        ✓ Verified
+                                    </span>
+                                {% elif r.status == 'Rejected' %}
+                                    <span class="payment-status payment-rejected">
+                                        ✕ Rejected
+                                    </span>
+                                {% else %}
+                                    <span class="payment-status payment-pending">
+                                        ◷ Pending
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ r.submitted_at.strftime('%d %b %Y') }}
+                            </td>
+
+                            <td>
+                                {% if r.status == 'Verified' %}
+                                    <a class="receipt-btn" href="/receipt/{{ r.id }}">
+                                        ↓ Download
+                                    </a>
+                                {% else %}
+                                    <span class="receipt-unavailable">
+                                        Not available
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="6" class="empty-payments">
+                                <span class="empty-icon">💳</span>
+                                <strong>No Payments Yet</strong>
+                                <br>
+                                <small>
+                                    Your payment history will appear here
+                                    after submitting a payment.
+                                </small>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
 </div>
 
 {% endblock %}

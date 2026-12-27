@@ -1,325 +1,348 @@
 {% extends "base.html" %}
-
 {% block content %}
 
-<!-- Summary Cards -->
-
-<div class="row g-3 mb-4">
-
-  <div class="col-6 col-md-3">
-    <div class="card text-center p-3 h-100">
-      <h6 class="text-muted">Active Members</h6>
-      <h3>{{ stats.total_members }}</h3>
-    </div>
-  </div>
-
-  <div class="col-6 col-md-3">
-    <div class="card text-center p-3 h-100">
-      <h6 class="text-muted">Collected ({{ stats.month }})</h6>
-      <h3>₹{{ stats.collected }}</h3>
-    </div>
-  </div>
-
-  <div class="col-6 col-md-3">
-    <div class="card text-center p-3 h-100">
-      <h6 class="text-muted">Pending Payments</h6>
-      <h3>{{ stats.pending_payments }}</h3>
-    </div>
-  </div>
-
-  <div class="col-6 col-md-3">
-    <div class="card text-center p-3 h-100">
-      <h6 class="text-muted">Active Loans</h6>
-      <h3>{{ stats.active_loans }}</h3>
-    </div>
-  </div>
-
-</div>
-
-
-<!-- Admin Header -->
-
-<div class="d-flex justify-content-between align-items-center mb-4">
-
-  <div>
-    <h2 class="fw-bold mb-1">Admin Dashboard</h2>
-
-    <p class="text-muted mb-0">
-      Manage your Sangha activities from one place
-    </p>
-  </div>
-
-  <span class="badge bg-primary px-3 py-2">
-    Admin Panel
-  </span>
-
-</div>
-
-
-<!-- Quick Actions -->
-
-<div class="mt-5">
-
-  <h4 class="fw-bold mb-3">Quick Actions</h4>
-
-  <div class="d-flex flex-wrap gap-2 mb-4">
-
-    <a class="btn btn-primary" href="/admin/members">
-      Members
-    </a>
-
-    <a class="btn btn-primary" href="/admin/payments">
-      Verify Payments
-    </a>
-
-    <a class="btn btn-primary" href="/admin/loans">
-      Loans
-    </a>
-
-    <a class="btn btn-primary" href="/announcements">
-      Announcements
-    </a>
-
-    <a class="btn btn-primary" href="/meetings">
-      Meetings
-    </a>
-
-    <!-- Manage Feedback -->
-    <a class="btn btn-primary" href="/admin/feedback">
-      Manage Feedback
-    </a>
-
-    <a class="btn btn-primary" href="/admin/reports">
-      Reports
-    </a>
-
-    <a class="btn btn-primary" href="/admin/activity">
-      Activity Log
-    </a>
-
-  </div>
-
-</div>
-
-
-<!-- Admin Activity -->
-
-<div class="mt-5">
-
-  <h4 class="fw-bold mb-3">Admin Activity</h4>
-
-  <div class="card shadow-sm border-0">
-
-    <div class="card-body">
-
-      <!-- Payment Verification -->
-
-      <div class="d-flex justify-content-between align-items-center border-bottom py-3">
-
-        <div>
-          <strong>Payment Verification</strong>
-          <br>
-          <small class="text-muted">
-            No pending payment requests
-          </small>
-        </div>
-
-        <span class="badge bg-warning text-dark">
-          0 Pending
-        </span>
-
-      </div>
-
-
-      <!-- Member Approvals -->
-
-      <div class="d-flex justify-content-between align-items-center border-bottom py-3">
-
-        <div>
-          <strong>Member Approvals</strong>
-          <br>
-          <small class="text-muted">
-            New member requests will appear here
-          </small>
-        </div>
-
-        <span class="badge bg-secondary">
-          0 Pending
-        </span>
-
-      </div>
-
-
-      <!-- Loan Requests -->
-
-      <div class="d-flex justify-content-between align-items-center py-3">
-
-        <div>
-          <strong>Loan Requests</strong>
-          <br>
-          <small class="text-muted">
-            No new loan requests
-          </small>
-        </div>
-
-        <span class="badge bg-secondary">
-          0 Pending
-        </span>
-
-      </div>
-
-    </div>
-
-  </div>
-
-</div>
-
-
-<!-- Dashboard Charts -->
-
-<div class="row g-3 mt-2">
-
-  <!-- Monthly Collection Bar Chart -->
-
-  <div class="col-12 col-md-8">
-
-    <div class="card p-3 h-100">
-
-      <h6>Monthly Collection (₹)</h6>
-
-      <canvas id="barChart" height="140"></canvas>
-
-    </div>
-
-  </div>
-
-
-  <!-- Paid vs Pending Pie Chart -->
-
-  <div class="col-12 col-md-4">
-
-    <div class="card p-3 h-100">
-
-      <h6>This Month: Paid vs Pending</h6>
-
-      <canvas id="pieChart" height="200"></canvas>
-
-    </div>
-
-  </div>
-
-</div>
-
-
-<!-- Chart.js Library -->
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-
-
-<!-- Dashboard Chart Scripts -->
-
-<script>
-
-fetch("/admin/chart-data")
-
-  .then(response => {
-
-    if (!response.ok) {
-      throw new Error("Unable to load chart data");
+<style>
+.admin-dashboard {
+    padding: 10px 5px;
+    color: #30345f;
+}
+
+.admin-header {
+    background: linear-gradient(135deg, #263b80, #7355c7);
+    color: white;
+    padding: 28px;
+    border-radius: 18px;
+    margin-bottom: 25px;
+}
+
+.admin-header h2 {
+    font-weight: 700;
+}
+
+.admin-header p {
+    color: #e1e5ff;
+}
+
+.admin-badge {
+    background: white;
+    color: #5144a0;
+    padding: 9px 18px;
+    border-radius: 25px;
+    font-weight: 600;
+}
+
+.summary-card {
+    background: white;
+    border: none;
+    border-radius: 16px;
+    padding: 20px;
+    height: 100%;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+    transition: 0.3s;
+}
+
+.summary-card:hover {
+    transform: translateY(-5px);
+}
+
+.summary-icon {
+    font-size: 28px;
+    margin-bottom: 12px;
+}
+
+.summary-card h6 {
+    color: #777;
+    font-size: 14px;
+}
+
+.summary-card h3 {
+    font-weight: 700;
+    color: #30345f;
+}
+
+.section-title {
+    font-weight: 700;
+    margin-bottom: 18px;
+    color: #30345f;
+}
+
+.quick-card {
+    background: white;
+    border-radius: 14px;
+    padding: 18px;
+    text-decoration: none;
+    color: #39366d;
+    text-align: center;
+    flex: 1 1 140px;
+    border: 1px solid #eeeaff;
+    transition: 0.3s;
+}
+
+.quick-card:hover {
+    background: #f1efff;
+    color: #5144a0;
+    transform: translateY(-4px);
+}
+
+.quick-icon {
+    display: block;
+    font-size: 27px;
+    margin-bottom: 9px;
+}
+
+.activity-card, .chart-card {
+    background: white;
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+}
+
+.activity-row {
+    padding: 17px 5px;
+    border-bottom: 1px solid #eee;
+}
+
+.activity-row:last-child {
+    border-bottom: none;
+}
+
+.chart-card {
+    padding: 22px;
+}
+
+.chart-card h6 {
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+@media(max-width: 576px) {
+    .admin-header {
+        padding: 20px;
     }
 
+    .admin-badge {
+        font-size: 12px;
+    }
+}
+</style>
+
+<div class="admin-dashboard">
+
+    <!-- Admin Header -->
+    <div class="admin-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h2>Welcome, Admin 👋</h2>
+            <p class="mb-0">Manage your Sangha activities from one place.</p>
+        </div>
+        <span class="admin-badge">⚙️ Admin Panel</span>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-md-3">
+            <div class="summary-card">
+                <div class="summary-icon">👥</div>
+                <h6>Active Members</h6>
+                <h3>{{ stats.total_members }}</h3>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="summary-card">
+                <div class="summary-icon">💰</div>
+                <h6>Collected ({{ stats.month }})</h6>
+                <h3>₹{{ stats.collected }}</h3>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="summary-card">
+                <div class="summary-icon">⏳</div>
+                <h6>Pending Payments</h6>
+                <h3>{{ stats.pending_payments }}</h3>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="summary-card">
+                <div class="summary-icon">🏦</div>
+                <h6>Active Loans</h6>
+                <h3>{{ stats.active_loans }}</h3>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="mt-4">
+        <h4 class="section-title">⚡ Quick Actions</h4>
+
+        <div class="d-flex flex-wrap gap-3 mb-4">
+
+            <a class="quick-card" href="/admin/members">
+                <span class="quick-icon">👥</span>
+                <strong>Members</strong>
+            </a>
+
+            <a class="quick-card" href="/admin/payments">
+                <span class="quick-icon">💳</span>
+                <strong>Verify Payments</strong>
+            </a>
+
+            <a class="quick-card" href="/admin/loans">
+                <span class="quick-icon">🏦</span>
+                <strong>Loans</strong>
+            </a>
+
+            <a class="quick-card" href="/announcements">
+                <span class="quick-icon">📢</span>
+                <strong>Announcements</strong>
+            </a>
+
+            <a class="quick-card" href="/meetings">
+                <span class="quick-icon">📅</span>
+                <strong>Meetings</strong>
+            </a>
+
+            <a class="quick-card" href="/admin/feedback">
+                <span class="quick-icon">💬</span>
+                <strong>Manage Feedback</strong>
+            </a>
+
+            <a class="quick-card" href="/admin/reports">
+                <span class="quick-icon">📊</span>
+                <strong>Reports</strong>
+            </a>
+
+            <a class="quick-card" href="/admin/activity">
+                <span class="quick-icon">📋</span>
+                <strong>Activity Log</strong>
+            </a>
+
+        </div>
+    </div>
+
+    <!-- Admin Activity -->
+    <div class="mt-5">
+        <h4 class="section-title">📌 Admin Activity</h4>
+
+        <div class="card activity-card border-0">
+            <div class="card-body p-4">
+
+                <div class="activity-row d-flex justify-content-between align-items-center gap-2">
+                    <div>
+                        <strong>💳 Payment Verification</strong><br>
+                        <small class="text-muted">No pending payment requests</small>
+                    </div>
+                    <span class="badge bg-warning text-dark">0 Pending</span>
+                </div>
+
+                <div class="activity-row d-flex justify-content-between align-items-center gap-2">
+                    <div>
+                        <strong>👤 Member Approvals</strong><br>
+                        <small class="text-muted">New member requests will appear here</small>
+                    </div>
+                    <span class="badge bg-secondary">0 Pending</span>
+                </div>
+
+                <div class="activity-row d-flex justify-content-between align-items-center gap-2">
+                    <div>
+                        <strong>🏦 Loan Requests</strong><br>
+                        <small class="text-muted">No new loan requests</small>
+                    </div>
+                    <span class="badge bg-secondary">0 Pending</span>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Charts -->
+    <div class="row g-3 mt-4">
+
+        <div class="col-12 col-md-8">
+            <div class="chart-card h-100">
+                <h6>📊 Monthly Collection (₹)</h6>
+                <canvas id="barChart" height="140"></canvas>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="chart-card h-100">
+                <h6>💰 Paid vs Pending</h6>
+                <canvas id="pieChart" height="200"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Chart.js Library -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<!-- Chart Scripts -->
+<script>
+fetch("/admin/chart-data")
+.then(response => {
+    if (!response.ok) {
+        throw new Error("Unable to load chart data");
+    }
     return response.json();
-
-  })
-
-  .then(data => {
-
-    // Monthly Collection Bar Chart
+})
+.then(data => {
 
     new Chart(document.getElementById("barChart"), {
-
-      type: "bar",
-
-      data: {
-
-        labels: data.months,
-
-        datasets: [{
-
-          label: "Collected (₹)",
-
-          data: data.collected,
-
-          backgroundColor: "#0d6efd"
-
-        }]
-
-      },
-
-      options: {
-
-        responsive: true,
-
-        plugins: {
-
-          legend: {
-            display: false
-          }
-
+        type: "bar",
+        data: {
+            labels: data.months,
+            datasets: [{
+                label: "Collected (₹)",
+                data: data.collected,
+                backgroundColor: "#7355c7",
+                borderRadius: 7
+            }]
         },
-
-        scales: {
-
-          y: {
-            beginAtZero: true
-          }
-
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
         }
-
-      }
-
     });
-
-
-    // Paid vs Pending Pie Chart
 
     new Chart(document.getElementById("pieChart"), {
-
-      type: "pie",
-
-      data: {
-
-        labels: ["Paid", "Pending"],
-
-        datasets: [{
-
-          data: [data.paid, data.pending],
-
-          backgroundColor: [
-            "#198754",
-            "#ffc107"
-          ]
-
-        }]
-
-      },
-
-      options: {
-
-        responsive: true
-
-      }
-
+        type: "pie",
+        data: {
+            labels: ["Paid", "Pending"],
+            datasets: [{
+                data: [data.paid, data.pending],
+                backgroundColor: ["#198754", "#ffc107"],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            }
+        }
     });
 
-  })
-
-  .catch(error => {
-
+})
+.catch(error => {
     console.error("Dashboard chart error:", error);
-
-  });
-
+});
 </script>
 
 {% endblock %}

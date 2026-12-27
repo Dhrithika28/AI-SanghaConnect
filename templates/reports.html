@@ -1,17 +1,215 @@
 {% extends "base.html" %}
+
 {% block content %}
-<h3>Reports</h3>
-<div class="table-responsive"><table class="table mt-3" style="max-width:600px">
-<thead><tr><th>Report</th><th>PDF</th><th>Excel</th></tr></thead>
-<tbody>
-<tr><td>Collections (this month)</td>
-<td><a class="btn btn-sm btn-danger" href="/admin/reports/collections/pdf">PDF</a></td>
-<td><a class="btn btn-sm btn-success" href="/admin/reports/collections/xlsx">Excel</a></td></tr>
-<tr><td>Pending dues</td>
-<td><a class="btn btn-sm btn-danger" href="/admin/reports/pending/pdf">PDF</a></td>
-<td><a class="btn btn-sm btn-success" href="/admin/reports/pending/xlsx">Excel</a></td></tr>
-<tr><td>Loans and balances</td>
-<td><a class="btn btn-sm btn-danger" href="/admin/reports/loans/pdf">PDF</a></td>
-<td><a class="btn btn-sm btn-success" href="/admin/reports/loans/xlsx">Excel</a></td></tr>
-</tbody></table></div>
+
+<style>
+.reports-page {
+    padding-bottom: 25px;
+}
+
+.reports-banner {
+    background: linear-gradient(135deg, #6556a6, #9b85d2);
+    color: white;
+    padding: 28px;
+    border-radius: 20px;
+    margin-bottom: 25px;
+    box-shadow: 0 7px 20px rgba(101, 86, 166, 0.15);
+}
+
+.reports-banner h3 {
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.reports-banner p {
+    margin: 0;
+    opacity: 0.9;
+}
+
+.reports-card {
+    background: white;
+    border-radius: 18px;
+    padding: 22px;
+    border: 1px solid #eee9fa;
+    box-shadow: 0 5px 20px rgba(70, 55, 120, 0.07);
+}
+
+.reports-table {
+    margin-bottom: 0;
+    vertical-align: middle;
+}
+
+.reports-table thead th {
+    background: #f3efff;
+    color: #49416f;
+    font-weight: 700;
+    padding: 15px;
+    border: none;
+}
+
+.reports-table tbody td {
+    padding: 17px 15px;
+    color: #49465e;
+    border-color: #f0edf7;
+}
+
+.reports-table tbody tr:hover {
+    background: #faf8ff;
+}
+
+.report-name {
+    font-weight: 600;
+    color: #343654;
+}
+
+.download-btn {
+    border: none;
+    border-radius: 9px;
+    padding: 8px 17px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+    transition: 0.3s;
+}
+
+.pdf-btn {
+    background: #fff0f0;
+    color: #d9534f;
+}
+
+.pdf-btn:hover {
+    background: #d9534f;
+    color: white;
+    transform: translateY(-2px);
+}
+
+.excel-btn {
+    background: #e9f8ef;
+    color: #218653;
+}
+
+.excel-btn:hover {
+    background: #218653;
+    color: white;
+    transform: translateY(-2px);
+}
+
+.report-icon {
+    font-size: 21px;
+    margin-right: 8px;
+}
+
+@media (max-width: 576px) {
+    .reports-banner {
+        padding: 22px;
+    }
+
+    .reports-card {
+        padding: 12px;
+    }
+
+    .reports-table tbody td,
+    .reports-table thead th {
+        padding: 12px 8px;
+        font-size: 13px;
+    }
+
+    .download-btn {
+        padding: 7px 10px;
+    }
+}
+</style>
+
+<div class="reports-page">
+
+    <div class="reports-banner">
+        <h3>📊 Reports & Downloads</h3>
+        <p>View and download your Sangha financial reports in PDF or Excel format.</p>
+    </div>
+
+    <div class="reports-card">
+
+        <h5 class="mb-3" style="color:#343654; font-weight:700;">
+            Available Reports
+        </h5>
+
+        <div class="table-responsive">
+            <table class="table reports-table">
+
+                <thead>
+                    <tr>
+                        <th>Report Name</th>
+                        <th class="text-center">PDF</th>
+                        <th class="text-center">Excel</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td class="report-name">
+                            <span class="report-icon">💰</span>
+                            Collections (This Month)
+                        </td>
+                        <td class="text-center">
+                            <a class="download-btn pdf-btn"
+                               href="/admin/reports/collections/pdf">
+                                ↓ PDF
+                            </a>
+                        </td>
+                        <td class="text-center">
+                            <a class="download-btn excel-btn"
+                               href="/admin/reports/collections/xlsx">
+                                ↓ Excel
+                            </a>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="report-name">
+                            <span class="report-icon">⏳</span>
+                            Pending Dues
+                        </td>
+                        <td class="text-center">
+                            <a class="download-btn pdf-btn"
+                               href="/admin/reports/pending/pdf">
+                                ↓ PDF
+                            </a>
+                        </td>
+                        <td class="text-center">
+                            <a class="download-btn excel-btn"
+                               href="/admin/reports/pending/xlsx">
+                                ↓ Excel
+                            </a>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="report-name">
+                            <span class="report-icon">🏦</span>
+                            Loans and Balances
+                        </td>
+                        <td class="text-center">
+                            <a class="download-btn pdf-btn"
+                               href="/admin/reports/loans/pdf">
+                                ↓ PDF
+                            </a>
+                        </td>
+                        <td class="text-center">
+                            <a class="download-btn excel-btn"
+                               href="/admin/reports/loans/xlsx">
+                                ↓ Excel
+                            </a>
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</div>
+
 {% endblock %}

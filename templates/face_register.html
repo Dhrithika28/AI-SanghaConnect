@@ -1,42 +1,538 @@
 {% extends "base.html" %}
+
 {% block content %}
-<h3>Face Registration</h3>
-<p class="text-muted">Your photo is not stored. Only a numeric face template is saved.</p>
-<video id="video" autoplay playsinline width="320" height="240" class="border rounded"></video>
-<canvas id="canvas" width="320" height="240" class="d-none"></canvas>
-<div class="form-check mt-2">
-  <input class="form-check-input" type="checkbox" id="consent">
-  <label class="form-check-label" for="consent">I consent to registering my face for login verification.</label>
+
+<style>
+
+.face-page {
+    padding: 15px 5px 45px;
+    color: #303654;
+}
+
+.face-banner {
+    background: linear-gradient(120deg, #343b75, #6656a5, #8974bd);
+    border-radius: 22px;
+    padding: 32px;
+    color: white;
+    margin-bottom: 30px;
+}
+
+.face-banner h3 {
+    color: white;
+    font-size: 26px;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.face-banner p {
+    color: #e4dffa;
+    font-size: 13px;
+    margin: 0;
+    line-height: 1.7;
+}
+
+.face-layout {
+    max-width: 750px;
+    margin: auto;
+}
+
+.face-card {
+    background: white;
+    border: 1px solid #efedf7;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 7px 28px rgba(44, 48, 85, .05);
+}
+
+.face-heading {
+    font-size: 20px;
+    font-weight: 750;
+    color: #303654;
+    margin-bottom: 7px;
+}
+
+.face-subtitle {
+    font-size: 13px;
+    color: #989caf;
+    margin-bottom: 24px;
+}
+
+.camera-area {
+    background: #f7f5fc;
+    border: 1px solid #eae6f6;
+    border-radius: 17px;
+    padding: 20px;
+    text-align: center;
+}
+
+.camera-label {
+    color: #6556a6;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+.camera-frame {
+    display: inline-block;
+    padding: 7px;
+    background: white;
+    border: 2px solid #e4def6;
+    border-radius: 17px;
+    box-shadow: 0 5px 18px rgba(70, 60, 120, .08);
+    max-width: 100%;
+}
+
+#video {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 11px;
+    background: #292f4c;
+}
+
+.camera-hint {
+    color: #9292a8;
+    font-size: 12px;
+    margin-top: 14px;
+    margin-bottom: 0;
+}
+
+.consent-box {
+    background: #f5f2ff;
+    border: 1px solid #eae5ff;
+    border-radius: 13px;
+    padding: 17px;
+    margin-top: 22px;
+}
+
+.consent-box .form-check-label {
+    color: #55527c;
+    font-size: 13px;
+    line-height: 1.7;
+    font-weight: 500;
+}
+
+.consent-box .form-check-input:checked {
+    background-color: #6556a6;
+    border-color: #6556a6;
+}
+
+.privacy-note {
+    color: #6556a6;
+    font-size: 12px;
+    line-height: 1.8;
+    background: #faf9ff;
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 17px;
+}
+
+.face-capture {
+    width: 100%;
+    background: linear-gradient(110deg, #6556a6, #8973c4);
+    color: white;
+    border: none;
+    border-radius: 11px;
+    padding: 14px;
+    font-size: 14px;
+    font-weight: 700;
+    margin-top: 22px;
+    transition: .3s;
+}
+
+.face-capture:hover {
+    background: #51448c;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(101, 86, 166, .2);
+}
+
+.face-capture:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+    transform: none;
+}
+
+#msg {
+    display: none;
+    padding: 13px;
+    border-radius: 11px;
+    font-size: 13px;
+    margin-top: 17px;
+    text-align: center;
+}
+
+#msg.show {
+    display: block;
+}
+
+#msg.info {
+    background: #f0edff;
+    color: #6556a6;
+}
+
+#msg.success {
+    background: #e9f8ef;
+    color: #247746;
+}
+
+#msg.error {
+    background: #fff0f0;
+    color: #bd4141;
+}
+
+.face-footer {
+    text-align: center;
+    color: #a1a2b1;
+    font-size: 11px;
+    margin-top: 20px;
+}
+
+@media(max-width:576px) {
+
+    .face-banner {
+        padding: 25px 20px;
+    }
+
+    .face-banner h3 {
+        font-size: 22px;
+    }
+
+    .face-card {
+        padding: 19px;
+    }
+
+    .camera-area {
+        padding: 12px;
+    }
+
+}
+
+</style>
+
+
+<div class="face-page">
+
+    <!-- Banner -->
+
+    <div class="face-banner">
+
+        <h3>✨ Face Registration</h3>
+
+        <p>
+            Register your face securely and enjoy a simple
+            face-based login experience with AI Sangha Connect.
+        </p>
+
+    </div>
+
+
+    <div class="face-layout">
+
+        <div class="face-card">
+
+            <h5 class="face-heading">
+                Register Your Face
+            </h5>
+
+            <p class="face-subtitle">
+                Follow the steps below to complete your face registration.
+            </p>
+
+
+            <!-- Camera Preview -->
+
+            <div class="camera-area">
+
+                <div class="camera-label">
+                    📷 LIVE CAMERA PREVIEW
+                </div>
+
+                <div class="camera-frame">
+
+                    <video
+                        id="video"
+                        autoplay
+                        playsinline
+                        width="320"
+                        height="240">
+                    </video>
+
+                </div>
+
+                <canvas
+                    id="canvas"
+                    width="320"
+                    height="240"
+                    class="d-none">
+                </canvas>
+
+                <p class="camera-hint">
+                    Position your face clearly in front of the camera.
+                </p>
+
+            </div>
+
+
+            <!-- Consent -->
+
+            <div class="consent-box">
+
+                <div class="form-check">
+
+                    <input
+                        class="form-check-input"
+                        type="checkbox"
+                        id="consent">
+
+                    <label
+                        class="form-check-label"
+                        for="consent">
+
+                        I voluntarily consent to registering my face
+                        for login verification.
+
+                    </label>
+
+                </div>
+
+            </div>
+
+
+            <!-- Privacy Information -->
+
+            <div class="privacy-note">
+
+                <strong>🔒 Your Privacy Matters</strong>
+
+                <br>
+
+                Your photo is not stored by this registration page.
+                Only a numeric face template is saved, as described
+                by the application's registration process.
+
+            </div>
+
+
+            <!-- Capture Button -->
+
+            <button
+                id="capture"
+                type="button"
+                class="btn face-capture">
+
+                Capture & Register →
+
+            </button>
+
+
+            <!-- Status Message -->
+
+            <p id="msg" role="status" aria-live="polite"></p>
+
+
+            <div class="face-footer">
+                Secure face registration · AI Sangha Connect 💜
+            </div>
+
+        </div>
+
+    </div>
+
 </div>
-<button id="capture" class="btn btn-primary mt-2">Capture and Register</button>
-<p id="msg" class="mt-2"></p>
+
 
 <script>
+
 const video = document.getElementById("video");
 const msg = document.getElementById("msg");
+const capture = document.getElementById("capture");
 
-navigator.mediaDevices.getUserMedia({ video: true })
-  .then(stream => { video.srcObject = stream; })
-  .catch(() => { msg.textContent = "Camera not available or permission denied."; });
+let cameraStream = null;
 
-document.getElementById("capture").onclick = async () => {
-  if (!document.getElementById("consent").checked) {
-    msg.textContent = "Please tick the consent box first."; return;
-  }
-  const canvas = document.getElementById("canvas");
-  canvas.getContext("2d").drawImage(video, 0, 0, 320, 240);
-  const image = canvas.toDataURL("image/jpeg", 0.9);
-  msg.textContent = "Processing... please wait.";
-  try {
-    const r = await fetch("/face/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ image })
-    });
-    const d = await r.json();
-    msg.textContent = d.message;
-    if (d.ok) setTimeout(() => { location.href = "/dashboard"; }, 1500);
-  } catch (e) { msg.textContent = "Something went wrong. Try again."; }
+
+// Display Status Message
+
+function showMessage(message, type) {
+
+    msg.textContent = message;
+    msg.className = "show " + type;
+
+}
+
+
+// Start Camera
+
+async function startCamera() {
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+
+        showMessage(
+            "Camera access is not supported in this browser. Please use a supported browser and secure connection.",
+            "error"
+        );
+
+        capture.disabled = true;
+        return;
+
+    }
+
+    try {
+
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: {
+                facingMode: "user"
+            }
+        });
+
+        video.srcObject = cameraStream;
+
+    } catch (error) {
+
+        showMessage(
+            "Camera not available or permission denied. Please allow camera access and try again.",
+            "error"
+        );
+
+        capture.disabled = true;
+
+    }
+
+}
+
+
+// Capture and Register
+
+capture.onclick = async () => {
+
+    if (!document.getElementById("consent").checked) {
+
+        showMessage(
+            "Please tick the consent box before registering your face.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    if (!cameraStream || video.readyState < 2) {
+
+        showMessage(
+            "Camera is not ready. Please wait and try again.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    const canvas = document.getElementById("canvas");
+
+    canvas.getContext("2d").drawImage(
+        video,
+        0,
+        0,
+        320,
+        240
+    );
+
+    const image = canvas.toDataURL("image/jpeg", 0.9);
+
+    showMessage(
+        "Processing your face registration... Please wait.",
+        "info"
+    );
+
+    capture.disabled = true;
+    capture.textContent = "Processing...";
+
+
+    try {
+
+        const r = await fetch("/face/register", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({ image })
+
+        });
+
+        const d = await r.json();
+
+        if (!r.ok || !d.ok) {
+
+            showMessage(
+                d.message || "Face registration failed. Please try again.",
+                "error"
+            );
+
+            capture.disabled = false;
+            capture.textContent = "Capture & Register →";
+
+            return;
+
+        }
+
+        showMessage(
+            d.message || "Face registered successfully!",
+            "success"
+        );
+
+        if (cameraStream) {
+
+            cameraStream.getTracks().forEach(track => track.stop());
+
+        }
+
+        capture.textContent = "Registration Successful ✓";
+
+        setTimeout(() => {
+
+            location.href = "/dashboard";
+
+        }, 1500);
+
+
+    } catch (e) {
+
+        showMessage(
+            "Something went wrong. Please try again.",
+            "error"
+        );
+
+        capture.disabled = false;
+        capture.textContent = "Capture & Register →";
+
+    }
+
 };
+
+
+// Start Camera Automatically
+
+startCamera();
+
+
+// Stop Camera When Leaving Page
+
+window.addEventListener("beforeunload", () => {
+
+    if (cameraStream) {
+
+        cameraStream.getTracks().forEach(track => track.stop());
+
+    }
+
+});
+
 </script>
+
 {% endblock %}

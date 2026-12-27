@@ -1,43 +1,606 @@
 {% extends "base.html" %}
-{% block content %}
-<h3>Feedback and Problems</h3>
-<p class="text-muted">Tell the admin about any problem, for example a payment that was not verified. You can type, record a voice message, or both. Only you and the admin can listen to your voice message.</p>
-<form method="POST" action="/feedback/new" enctype="multipart/form-data" class="card p-3 mb-4" style="max-width:560px">
-  <label class="form-label">Category</label>
-  <select class="form-select mb-2" name="category" required>
-    {% for c in categories %}<option>{{ c }}</option>{% endfor %}
-  </select>
-  <label class="form-label">Related payment (optional)</label>
-  <select class="form-select mb-2" name="payment_id">
-    <option value="">None</option>
-    {% for p in payments %}<option value="{{ p.id }}">{{ p.month }} - UTR {{ p.utr }} ({{ p.status }})</option>{% endfor %}
-  </select>
-  <label class="form-label">Subject</label>
-  <input class="form-control mb-2" name="subject" maxlength="100" required>
-  <label class="form-label">Message</label>
-  <textarea class="form-control mb-2" name="message" rows="3" maxlength="2000" placeholder="Type here, or record a voice message below"></textarea>
-  {% include "_voice_box.html" %}
-  <button class="btn btn-primary">Send</button>
-</form>
 
-<h5>My feedback</h5>
-{% for f in items %}
-<div class="card mb-2"><div class="card-body">
-  <div class="d-flex justify-content-between flex-wrap gap-1">
-    <strong>{{ f.subject }}</strong>
-    <span class="badge {% if f.status == 'Resolved' %}bg-success{% elif f.status == 'In Progress' %}bg-info text-dark{% else %}bg-warning text-dark{% endif %}">{{ f.status }}</span>
-  </div>
-  <small class="text-muted">{{ f.category }} · {{ f.created_at.strftime('%d %b %Y, %I:%M %p') }}</small>
-  {% if f.message %}<p class="mt-2 mb-1" style="white-space:pre-line">{{ f.message }}</p>{% endif %}
-  {% if f.voice_file %}<audio controls preload="none" class="w-100 my-1" src="/voice/feedback/{{ f.voice_file }}"></audio>{% endif %}
-  {% if f.admin_reply or f.reply_voice %}
-  <div class="border-start border-3 ps-2 mt-2">
-    <small class="text-muted">Admin reply</small>
-    {% if f.admin_reply %}<p class="mb-1" style="white-space:pre-line">{{ f.admin_reply }}</p>{% endif %}
-    {% if f.reply_voice %}<audio controls preload="none" class="w-100" src="/voice/feedback/{{ f.reply_voice }}"></audio>{% endif %}
-  </div>
-  {% endif %}
-</div></div>
-{% else %}<p class="text-muted">No feedback sent yet.</p>{% endfor %}
+{% block content %}
+
+<style>
+
+.feedback-page {
+    padding: 15px 5px 45px;
+    color: #303654;
+}
+
+/* Banner */
+
+.feedback-banner {
+    background: linear-gradient(120deg, #343b75, #6656a5, #8974bd);
+    border-radius: 22px;
+    padding: 32px;
+    color: white;
+    margin-bottom: 30px;
+}
+
+.feedback-banner h3 {
+    color: white;
+    font-size: 26px;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.feedback-banner p {
+    color: #e4dffa;
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 0;
+    max-width: 650px;
+}
+
+/* Layout */
+
+.feedback-layout {
+    max-width: 950px;
+    margin: auto;
+}
+
+/* Cards */
+
+.feedback-card {
+    background: white;
+    border: 1px solid #efedf7;
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 7px 28px rgba(44, 48, 85, .05);
+    margin-bottom: 28px;
+}
+
+/* Headings */
+
+.feedback-heading {
+    font-size: 20px;
+    font-weight: 750;
+    color: #303654;
+    margin-bottom: 7px;
+}
+
+.feedback-subtitle {
+    font-size: 13px;
+    color: #989caf;
+    margin-bottom: 25px;
+}
+
+/* Labels */
+
+.feedback-card label {
+    font-size: 13px;
+    font-weight: 650;
+    color: #505675;
+    margin-bottom: 9px;
+}
+
+/* Inputs */
+
+.feedback-card .form-control,
+.feedback-card .form-select {
+    border: 1px solid #e7e6f0;
+    border-radius: 11px;
+    padding: 12px 13px;
+    font-size: 13px;
+    color: #343955;
+}
+
+.feedback-card .form-control:focus,
+.feedback-card .form-select:focus {
+    border-color: #8170c5;
+    box-shadow: 0 0 0 3px rgba(129, 112, 197, .12);
+}
+
+.feedback-card textarea {
+    resize: vertical;
+}
+
+/* Information */
+
+.feedback-info {
+    background: #f5f2ff;
+    border: 1px solid #eae5ff;
+    border-radius: 12px;
+    padding: 15px;
+    color: #6556a6;
+    font-size: 12px;
+    line-height: 1.8;
+    margin-bottom: 23px;
+}
+
+/* Submit Button */
+
+.feedback-submit {
+    width: 100%;
+    background: linear-gradient(110deg, #6556a6, #8973c4);
+    color: white;
+    border: none;
+    border-radius: 11px;
+    padding: 14px;
+    font-size: 14px;
+    font-weight: 700;
+    margin-top: 22px;
+    transition: .3s;
+}
+
+.feedback-submit:hover {
+    background: #51448c;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(101, 86, 166, .2);
+}
+
+/* History */
+
+.history-card {
+    background: white;
+    border: 1px solid #efedf7;
+    border-radius: 17px;
+    padding: 22px;
+    margin-bottom: 16px;
+    box-shadow: 0 5px 20px rgba(44, 48, 85, .04);
+    transition: .3s;
+}
+
+.history-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(44, 48, 85, .07);
+}
+
+.history-title {
+    color: #303654;
+    font-size: 15px;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+
+.history-meta {
+    color: #999caf;
+    font-size: 11px;
+    margin-top: 7px;
+}
+
+.history-message {
+    color: #626780;
+    font-size: 13px;
+    line-height: 1.8;
+    margin-top: 15px;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+/* Status */
+
+.status-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* Admin Reply */
+
+.admin-reply {
+    background: #f8f6ff;
+    border-left: 4px solid #8973c4;
+    border-radius: 10px;
+    padding: 15px;
+    margin-top: 18px;
+}
+
+.admin-reply-title {
+    color: #6556a6;
+    font-size: 12px;
+    font-weight: 750;
+    margin-bottom: 8px;
+}
+
+.admin-reply p {
+    color: #555a76;
+    font-size: 13px;
+    line-height: 1.8;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+/* Audio */
+
+.feedback-page audio {
+    max-width: 100%;
+    height: 40px;
+}
+
+/* Empty State */
+
+.empty-feedback {
+    background: white;
+    border: 1px dashed #dcd5f1;
+    border-radius: 16px;
+    padding: 35px 20px;
+    text-align: center;
+    color: #9292a8;
+    font-size: 13px;
+}
+
+/* Footer */
+
+.feedback-footer {
+    text-align: center;
+    color: #a1a2b1;
+    font-size: 11px;
+    margin-top: 20px;
+}
+
+/* Responsive */
+
+@media(max-width:576px) {
+
+    .feedback-banner {
+        padding: 25px 20px;
+    }
+
+    .feedback-banner h3 {
+        font-size: 22px;
+    }
+
+    .feedback-card {
+        padding: 19px;
+    }
+
+    .history-card {
+        padding: 17px;
+    }
+
+}
+
+</style>
+
+
+<div class="feedback-page">
+
+    <!-- Welcome Banner -->
+
+    <div class="feedback-banner">
+
+        <h3>💬 Feedback & Support</h3>
+
+        <p>
+            We're here to help! Share your problems, payment issues,
+            suggestions, or questions with the Sangha administrator.
+            You can send a written message or record your voice.
+        </p>
+
+    </div>
+
+
+    <div class="feedback-layout">
+
+
+        <!-- Feedback Form -->
+
+        <div class="feedback-card">
+
+            <h5 class="feedback-heading">
+                Submit Your Feedback
+            </h5>
+
+            <p class="feedback-subtitle">
+                Tell us what happened. We'll make sure your concern reaches the admin.
+            </p>
+
+
+            <div class="feedback-info">
+
+                <strong>✦ We're Listening!</strong>
+
+                <br>
+
+                Explain your problem clearly. You can type a message,
+                record a voice message, or use both.
+
+                <br>
+
+                Your voice message is accessible only to you and the admin,
+                according to the application's access controls.
+
+            </div>
+
+
+            <form method="POST"
+                  action="/feedback/new"
+                  enctype="multipart/form-data">
+
+
+                <!-- Category -->
+
+                <div class="mb-4">
+
+                    <label class="form-label">
+                        Feedback Category
+                    </label>
+
+                    <select
+                        class="form-select"
+                        name="category"
+                        required>
+
+                        {% for c in categories %}
+
+                            <option>{{ c }}</option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- Payment -->
+
+                <div class="mb-4">
+
+                    <label class="form-label">
+                        Related Payment
+                        <span class="text-muted fw-normal">(Optional)</span>
+                    </label>
+
+                    <select
+                        class="form-select"
+                        name="payment_id">
+
+                        <option value="">
+                            No Related Payment
+                        </option>
+
+                        {% for p in payments %}
+
+                            <option value="{{ p.id }}">
+                                {{ p.month }} - UTR {{ p.utr }} ({{ p.status }})
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- Subject -->
+
+                <div class="mb-4">
+
+                    <label class="form-label">
+                        Subject
+                    </label>
+
+                    <input
+                        class="form-control"
+                        name="subject"
+                        maxlength="100"
+                        placeholder="Enter a short subject"
+                        required>
+
+                </div>
+
+
+                <!-- Message -->
+
+                <div class="mb-4">
+
+                    <label class="form-label">
+                        Your Message
+                    </label>
+
+                    <textarea
+                        class="form-control"
+                        name="message"
+                        rows="4"
+                        maxlength="2000"
+                        placeholder="Describe your problem or suggestion here...">
+                    </textarea>
+
+                    <small class="text-muted mt-2 d-block">
+                        Maximum 2000 characters.
+                    </small>
+
+                </div>
+
+
+                <!-- Voice Recording -->
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        🎙️ Voice Message
+                    </label>
+
+                    {% include "_voice_box.html" %}
+
+                </div>
+
+
+                <!-- Submit -->
+
+                <button
+                    type="submit"
+                    class="btn feedback-submit">
+
+                    Send Feedback →
+
+                </button>
+
+
+                <div class="feedback-footer">
+                    Thank you for helping us improve Sangha Connect. 💜
+                </div>
+
+            </form>
+
+        </div>
+
+
+        <!-- Feedback History -->
+
+        <div class="mb-3">
+
+            <h5 class="feedback-heading">
+                📋 My Feedback History
+            </h5>
+
+            <p class="feedback-subtitle">
+                Track your submitted feedback and admin responses.
+            </p>
+
+        </div>
+
+
+        {% for f in items %}
+
+        <div class="history-card">
+
+            <!-- Subject and Status -->
+
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+
+                <strong class="history-title">
+                    {{ f.subject }}
+                </strong>
+
+
+                <span class="status-badge
+                    {% if f.status == 'Resolved' %}
+                        bg-success text-white
+                    {% elif f.status == 'In Progress' %}
+                        bg-info text-dark
+                    {% else %}
+                        bg-warning text-dark
+                    {% endif %}">
+
+                    {{ f.status }}
+
+                </span>
+
+            </div>
+
+
+            <!-- Date and Category -->
+
+            <div class="history-meta">
+
+                {{ f.category }}
+
+                &nbsp; · &nbsp;
+
+                {{ f.created_at.strftime('%d %b %Y, %I:%M %p') }}
+
+            </div>
+
+
+            <!-- Message -->
+
+            {% if f.message %}
+
+                <p class="history-message">
+                    {{ f.message }}
+                </p>
+
+            {% endif %}
+
+
+            <!-- Voice Message -->
+
+            {% if f.voice_file %}
+
+                <div class="mt-3">
+
+                    <small class="text-muted fw-semibold">
+                        🎙️ Your Voice Message
+                    </small>
+
+                    <audio
+                        controls
+                        preload="none"
+                        class="w-100 my-2"
+                        src="/voice/feedback/{{ f.voice_file }}">
+                    </audio>
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- Admin Reply -->
+
+            {% if f.admin_reply or f.reply_voice %}
+
+                <div class="admin-reply">
+
+                    <div class="admin-reply-title">
+                        ✦ Response from Admin
+                    </div>
+
+
+                    {% if f.admin_reply %}
+
+                        <p class="mb-2">
+                            {{ f.admin_reply }}
+                        </p>
+
+                    {% endif %}
+
+
+                    {% if f.reply_voice %}
+
+                        <small class="text-muted fw-semibold">
+                            🎙️ Admin Voice Reply
+                        </small>
+
+                        <audio
+                            controls
+                            preload="none"
+                            class="w-100 mt-2"
+                            src="/voice/feedback/{{ f.reply_voice }}">
+                        </audio>
+
+                    {% endif %}
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        {% else %}
+
+            <div class="empty-feedback">
+
+                <div style="font-size:35px; margin-bottom:12px;">
+                    💬
+                </div>
+
+                <strong style="color:#6556a6;">
+                    No Feedback Yet
+                </strong>
+
+                <p class="mb-0 mt-2">
+                    Your submitted feedback will appear here.
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+
+    </div>
+
+</div>
+
+
 {% include "_voice_script.html" %}
+
 {% endblock %}

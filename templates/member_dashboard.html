@@ -2,179 +2,405 @@
 
 {% block content %}
 
-<!-- Summary Cards -->
+<style>
+    .member-dashboard {
+        padding: 25px 10px;
+        color: #172554;
+    }
 
-<div class="row g-3 mb-4">
+    .member-dashboard .welcome-section {
+        background: linear-gradient(120deg, #071b64, #2563eb, #7044e8);
+        color: white;
+        padding: 35px;
+        border-radius: 18px;
+        margin-bottom: 30px;
+        box-shadow: 0 8px 25px rgba(37, 99, 235, 0.2);
+    }
 
-  <!-- Monthly Contribution Status -->
-  <div class="col-12 col-md-4">
-    <div class="card text-center p-3 h-100">
-      <h6 class="text-muted">{{ stats.month }}</h6>
+    .member-dashboard .welcome-section h2 {
+        font-weight: 700;
+        font-size: 30px;
+    }
 
-      <h3 class="{% if stats.this_month == 'Paid' %}text-success{% else %}text-warning{% endif %}">
-        {{ stats.this_month }}
-      </h3>
-    </div>
-  </div>
+    .member-dashboard .welcome-section p {
+        color: #dbeafe;
+        margin-bottom: 0;
+    }
 
-  <!-- Total Paid -->
-  <div class="col-6 col-md-4">
-    <div class="card text-center p-3 h-100">
-      <h6 class="text-muted">Total Paid</h6>
-      <h3>₹{{ stats.total_paid }}</h3>
-    </div>
-  </div>
+    /* Summary Cards */
 
-  <!-- Loan Balance -->
-  <div class="col-6 col-md-4">
-    <div class="card text-center p-3 h-100">
-      <h6 class="text-muted">Loan Balance</h6>
-      <h3>₹{{ stats.loan_balance }}</h3>
-    </div>
-  </div>
+    .member-dashboard .summary-card {
+        background: white;
+        border: none;
+        border-radius: 16px;
+        padding: 25px;
+        height: 100%;
+        box-shadow: 0 4px 15px rgba(30, 41, 100, 0.07);
+        transition: 0.3s;
+        border-bottom: 4px solid #2563eb;
+    }
 
-</div>
+    .member-dashboard .summary-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 10px 25px rgba(30, 41, 100, 0.13);
+    }
+
+    .member-dashboard .summary-icon {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #eff6ff;
+        border-radius: 13px;
+        font-size: 25px;
+        margin-bottom: 15px;
+    }
+
+    .member-dashboard .summary-card h6 {
+        color: #64748b;
+        font-size: 14px;
+    }
+
+    .member-dashboard .summary-card h3 {
+        font-weight: 700;
+        color: #172554;
+        margin-top: 8px;
+    }
+
+    /* Section Heading */
+
+    .member-dashboard .section-title {
+        font-weight: 700;
+        color: #172554;
+        margin-bottom: 20px;
+    }
+
+    /* Quick Actions */
+
+    .member-dashboard .action-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: white;
+        padding: 20px 10px;
+        min-height: 125px;
+        border-radius: 15px;
+        text-decoration: none;
+        color: #172554;
+        font-weight: 600;
+        text-align: center;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 3px 12px rgba(30, 41, 100, 0.05);
+        transition: 0.3s;
+    }
+
+    .member-dashboard .action-card:hover {
+        background: #eff6ff;
+        border-color: #2563eb;
+        transform: translateY(-5px);
+        color: #2563eb;
+    }
+
+    .member-dashboard .action-icon {
+        font-size: 30px;
+        margin-bottom: 12px;
+    }
+
+    /* Activity */
+
+    .member-dashboard .activity-card {
+        background: white;
+        border: none;
+        border-radius: 16px;
+        box-shadow: 0 4px 15px rgba(30, 41, 100, 0.07);
+    }
+
+    .member-dashboard .activity-item {
+        padding: 20px 10px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .member-dashboard .activity-item:last-child {
+        border-bottom: none;
+    }
+
+    .member-dashboard .activity-item strong {
+        color: #172554;
+    }
+
+    .member-dashboard .activity-item small {
+        color: #64748b;
+    }
+
+    .member-dashboard .view-btn {
+        border: 1px solid #2563eb;
+        color: #2563eb;
+        border-radius: 8px;
+        padding: 7px 15px;
+        text-decoration: none;
+        transition: 0.3s;
+    }
+
+    .member-dashboard .view-btn:hover {
+        background: #2563eb;
+        color: white;
+    }
+
+    @media(max-width: 576px) {
+        .member-dashboard .welcome-section {
+            padding: 25px 20px;
+        }
+
+        .member-dashboard .welcome-section h2 {
+            font-size: 24px;
+        }
+    }
+</style>
 
 
-<!-- Member Dashboard Header -->
+<div class="member-dashboard">
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+    <!-- Welcome Section -->
 
-  <div>
-    <h2 class="fw-bold mb-1">Member Dashboard</h2>
+    <div class="welcome-section">
 
-    <p class="text-muted mb-0">
-      Welcome to your AI-SanghaConnect account
-    </p>
-  </div>
-
-</div>
-
-
-<!-- Quick Actions -->
-
-<div class="mt-5">
-
-  <h4 class="fw-bold mb-3">Quick Actions</h4>
-
-  <div class="d-flex flex-wrap gap-2 mb-4">
-
-    <!-- Pay Contribution -->
-    <a class="btn btn-primary" href="/contributions">
-      Pay Contribution
-    </a>
-
-    <!-- Payment History -->
-    <a class="btn btn-primary" href="/payments">
-      Payment History
-    </a>
-
-    <!-- My Loans -->
-    <a class="btn btn-primary" href="/loans">
-      My Loans
-    </a>
-
-    <!-- Apply for Loan -->
-    <a class="btn btn-primary" href="/loans/apply">
-      Apply for Loan
-    </a>
-
-    <!-- Announcements -->
-    <a class="btn btn-primary" href="/announcements">
-      Announcements
-    </a>
-
-    <!-- Meetings -->
-    <a class="btn btn-primary" href="/meetings">
-      Meetings
-    </a>
-
-    <!-- Feedback -->
-    <a class="btn btn-primary" href="/feedback">
-      Feedback
-    </a>
-
-    <!-- Register Face -->
-    <a class="btn btn-primary" href="/face/register">
-      Register Face
-    </a>
-
-    <!-- Change Password -->
-    <a class="btn btn-primary" href="/change-password">
-      Change Password
-    </a>
-
-  </div>
-
-</div>
-
-
-<!-- Recent Activity -->
-
-<div class="mt-5">
-
-  <h4 class="fw-bold mb-3">Recent Activity</h4>
-
-  <div class="card shadow-sm border-0">
-
-    <div class="card-body">
-
-      <!-- Contribution Activity -->
-
-      <div class="d-flex justify-content-between align-items-center border-bottom py-3">
-
-        <div>
-          <strong>Monthly Contribution</strong>
-          <br>
-
-          <small class="text-muted">
-            {% if stats.this_month == 'Paid' %}
-              Your contribution for {{ stats.month }} is paid.
-            {% else %}
-              Your contribution for {{ stats.month }} is pending.
-            {% endif %}
-          </small>
+        <div style="font-size: 35px; margin-bottom: 10px;">
+            👋
         </div>
 
-        {% if stats.this_month == 'Paid' %}
+        <h2>Welcome to AI Sangha Connect!</h2>
 
-          <span class="badge bg-success">
-            Paid
-          </span>
-
-        {% else %}
-
-          <span class="badge bg-warning text-dark">
-            Pending
-          </span>
-
-        {% endif %}
-
-      </div>
-
-
-      <!-- Loan Activity -->
-
-      <div class="d-flex justify-content-between align-items-center py-3">
-
-        <div>
-          <strong>Loan Activity</strong>
-          <br>
-
-          <small class="text-muted">
-            View your loan details and repayments.
-          </small>
-        </div>
-
-        <a href="/loans" class="btn btn-outline-primary btn-sm">
-          View Loans
-        </a>
-
-      </div>
+        <p>
+            Your community, your savings, your growth.
+            Manage your contributions and loans in one place.
+        </p>
 
     </div>
 
-  </div>
+
+    <!-- Summary Cards -->
+
+    <div class="row g-4 mb-5">
+
+        <!-- Monthly Contribution -->
+
+        <div class="col-12 col-md-4">
+
+            <div class="summary-card">
+
+                <div class="summary-icon">💰</div>
+
+                <h6>{{ stats.month }} Contribution</h6>
+
+                <h3 class="{% if stats.this_month == 'Paid' %}text-success{% else %}text-warning{% endif %}">
+                    {{ stats.this_month }}
+                </h3>
+
+                <small class="text-muted">
+                    Monthly payment status
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <!-- Total Paid -->
+
+        <div class="col-12 col-md-4">
+
+            <div class="summary-card">
+
+                <div class="summary-icon">📈</div>
+
+                <h6>Total Paid</h6>
+
+                <h3>₹{{ stats.total_paid }}</h3>
+
+                <small class="text-muted">
+                    Your total contributions
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <!-- Loan Balance -->
+
+        <div class="col-12 col-md-4">
+
+            <div class="summary-card">
+
+                <div class="summary-icon">🏦</div>
+
+                <h6>Loan Balance</h6>
+
+                <h3>₹{{ stats.loan_balance }}</h3>
+
+                <small class="text-muted">
+                    Remaining loan amount
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Quick Actions -->
+
+    <div class="mb-5">
+
+        <h4 class="section-title">
+            ⚡ Quick Actions
+        </h4>
+
+        <div class="row g-3">
+
+            <div class="col-6 col-md-4 col-lg-3">
+                <a href="/contributions" class="action-card">
+                    <span class="action-icon">💳</span>
+                    Pay Contribution
+                </a>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-3">
+                <a href="/payments" class="action-card">
+                    <span class="action-icon">📋</span>
+                    Payment History
+                </a>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-3">
+                <a href="/loans" class="action-card">
+                    <span class="action-icon">🏦</span>
+                    My Loans
+                </a>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-3">
+                <a href="/loans/apply" class="action-card">
+                    <span class="action-icon">📝</span>
+                    Apply for Loan
+                </a>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-3">
+                <a href="/announcements" class="action-card">
+                    <span class="action-icon">📢</span>
+                    Announcements
+                </a>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-3">
+                <a href="/meetings" class="action-card">
+                    <span class="action-icon">📅</span>
+                    Meetings
+                </a>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-3">
+                <a href="/feedback" class="action-card">
+                    <span class="action-icon">💬</span>
+                    Feedback
+                </a>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-3">
+                <a href="/face/register" class="action-card">
+                    <span class="action-icon">📸</span>
+                    Register Face
+                </a>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-3">
+                <a href="/change-password" class="action-card">
+                    <span class="action-icon">🔐</span>
+                    Change Password
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Recent Activity -->
+
+    <div class="mb-4">
+
+        <h4 class="section-title">
+            📊 Recent Activity
+        </h4>
+
+        <div class="card activity-card">
+
+            <div class="card-body p-3">
+
+                <!-- Monthly Contribution -->
+
+                <div class="activity-item d-flex justify-content-between align-items-center">
+
+                    <div>
+                        <strong>💰 Monthly Contribution</strong>
+
+                        <br>
+
+                        <small>
+                            {% if stats.this_month == 'Paid' %}
+                                Your contribution for {{ stats.month }} is paid.
+                            {% else %}
+                                Your contribution for {{ stats.month }} is pending.
+                            {% endif %}
+                        </small>
+                    </div>
+
+                    {% if stats.this_month == 'Paid' %}
+
+                        <span class="badge rounded-pill bg-success p-2">
+                            Paid
+                        </span>
+
+                    {% else %}
+
+                        <span class="badge rounded-pill bg-warning text-dark p-2">
+                            Pending
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- Loan Activity -->
+
+                <div class="activity-item d-flex justify-content-between align-items-center">
+
+                    <div>
+                        <strong>🏦 Loan Activity</strong>
+
+                        <br>
+
+                        <small>
+                            View your loan details and repayments.
+                        </small>
+                    </div>
+
+                    <a href="/loans" class="view-btn">
+                        View Loans →
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
 
 </div>
 

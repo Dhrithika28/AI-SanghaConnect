@@ -2,37 +2,147 @@
 
 {% block content %}
 
-<h3>Register</h3>
+<style>
+.register-wrapper {
+    max-width: 480px;
+    margin: 45px auto;
+}
 
-<form method="POST">
+.register-banner {
+    background: linear-gradient(135deg, #6556a6, #9b85d2);
+    color: white;
+    padding: 30px 25px;
+    border-radius: 20px 20px 0 0;
+    text-align: center;
+}
 
-    <input
-        class="form-control mb-2"
-        name="name"
-        type="text"
-        placeholder="Name"
-        required>
+.register-banner h2 {
+    font-weight: 700;
+    margin-bottom: 8px;
+}
 
-    <input
-        class="form-control mb-2"
-        name="email"
-        type="email"
-        placeholder="Email"
-        required>
+.register-banner p {
+    margin: 0;
+    opacity: 0.9;
+    font-size: 14px;
+}
 
-    <input
-        class="form-control mb-2"
-        name="password"
-        type="password"
-        placeholder="Password"
-        required>
+.register-card {
+    background: white;
+    padding: 30px;
+    border-radius: 0 0 20px 20px;
+    box-shadow: 0 8px 30px rgba(70, 55, 120, 0.10);
+    border: 1px solid #eee9fa;
+}
 
-    <button class="btn btn-primary">
-        Register
-    </button>
+.register-card label {
+    font-weight: 600;
+    color: #44415e;
+    margin-bottom: 7px;
+}
 
-</form>
+.register-card .form-control {
+    padding: 12px 14px;
+    border-radius: 11px;
+    border: 1px solid #ded9ed;
+    margin-bottom: 18px;
+}
 
-<a href="/login">Already registered? Login</a>
+.register-card .form-control:focus {
+    border-color: #8973c4;
+    box-shadow: 0 0 0 3px rgba(137, 115, 196, 0.15);
+}
+
+.register-btn {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #6556a6, #8973c4);
+    color: white;
+    font-weight: 600;
+    font-size: 16px;
+    transition: 0.3s;
+}
+
+.register-btn:hover {
+    background: linear-gradient(135deg, #51428f, #7660b3);
+    transform: translateY(-2px);
+    color: white;
+}
+
+.login-text {
+    text-align: center;
+    margin-top: 22px;
+    color: #77738c;
+    font-size: 14px;
+}
+
+.login-text a {
+    color: #6556a6;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.login-text a:hover {
+    text-decoration: underline;
+}
+
+.register-icon {
+    font-size: 38px;
+    margin-bottom: 10px;
+}
+</style>
+
+<div class="register-wrapper">
+
+    <div class="register-banner">
+        <div class="register-icon">🌸</div>
+        <h2>Create Account</h2>
+        <p>Join AI Sangha Connect and become part of our community.</p>
+    </div>
+
+    <div class="register-card">
+
+        <form method="POST">
+
+            <label>Full Name</label>
+            <input
+                class="form-control"
+                name="name"
+                type="text"
+                placeholder="Enter your full name"
+                required>
+
+            <label>Email Address</label>
+            <input
+                class="form-control"
+                name="email"
+                type="email"
+                placeholder="Enter your email"
+                required>
+
+            <label>Password</label>
+            <input
+                class="form-control"
+                name="password"
+                type="password"
+                placeholder="Create a password"
+                required>
+
+            <button type="submit" class="register-btn">
+                Create Account →
+            </button>
+
+        </form>
+
+        <div class="login-text">
+            Already registered?
+            <a href="/login">Login here</a>
+        </div>
+
+    </div>
+
+</div>
 
 {% endblock %}

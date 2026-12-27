@@ -2,95 +2,482 @@
 
 {% block content %}
 
-<h3>My Contributions</h3>
+<style>
+.contribution-ui {
+    padding: 20px 5px 40px;
+    color: #252b45;
+}
 
-<div class="table-responsive">
-  <table class="table table-bordered mt-3">
+/* Welcome Banner */
+.contribution-banner {
+    background: linear-gradient(120deg, #343b75, #6656a5, #8974bd);
+    border-radius: 22px;
+    padding: 32px;
+    color: white;
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+}
 
-    <thead>
-      <tr>
-        <th>Month</th>
-        <th>Amount</th>
-        <th>Status</th>
-      </tr>
-    </thead>
+.contribution-banner:after {
+    content: "₹";
+    position: absolute;
+    right: 45px;
+    top: -35px;
+    font-size: 180px;
+    font-weight: 800;
+    opacity: 0.08;
+}
 
-    <tbody>
+.contribution-banner h3 {
+    font-weight: 750;
+    font-size: 27px;
+    margin-bottom: 9px;
+}
 
-      {% for r in rows %}
-      <tr>
+.contribution-banner p {
+    margin: 0;
+    color: #e3defa;
+    font-size: 14px;
+}
 
-        <td>{{ r.month }}</td>
-        <td>₹{{ r.amount }}</td>
+/* Section headings */
+.section-heading {
+    font-size: 19px;
+    font-weight: 750;
+    margin-bottom: 5px;
+    color: #292f4c;
+}
 
-        <td>
-          {% if r.status == 'Paid' %}
-            <span class="badge bg-success">Paid</span>
-          {% else %}
-            <span class="badge bg-warning text-dark">Pending</span>
-          {% endif %}
-        </td>
+.section-description {
+    color: #9399ac;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
 
-      </tr>
+/* History Card */
+.history-card {
+    background: #fff;
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 6px 25px rgba(44, 48, 85, 0.05);
+    border: 1px solid #f0eff8;
+}
 
-      {% else %}
+.history-icon {
+    background: #f0edff;
+    color: #7160b5;
+    width: 43px;
+    height: 43px;
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+}
 
-      <tr>
-        <td colspan="3" class="text-center">
-          No records yet.
-        </td>
-      </tr>
+.table {
+    vertical-align: middle;
+    margin-top: 20px;
+    margin-bottom: 0;
+}
 
-      {% endfor %}
+.table thead th {
+    color: #9399ac;
+    background: #f8f7fc;
+    border: none;
+    padding: 15px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+}
 
-    </tbody>
+.table tbody td {
+    padding: 18px 15px;
+    color: #515873;
+    border-bottom: 1px solid #f1f0f6;
+    font-size: 14px;
+}
 
-  </table>
-</div>
+.table tbody tr:hover {
+    background: #faf9ff;
+}
 
-<div class="card p-3 mt-4" style="max-width:380px">
+.amount-text {
+    font-weight: 700;
+    color: #33385c;
+}
 
-  <h5>Pay via UPI</h5>
+.status-paid {
+    display: inline-block;
+    background: #e5f8ef;
+    color: #15965a;
+    padding: 7px 14px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
+}
 
-  <img
-    src="{{ url_for('static', filename='qr.png') }}"
-    class="img-fluid mb-2"
-    alt="Sangha UPI QR"
-  >
+.status-pending {
+    display: inline-block;
+    background: #fff4dc;
+    color: #bd8420;
+    padding: 7px 14px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
+}
 
-  {% if not rows or rows[0].status != 'Paid' %}
-  <p class="small text-muted">
-    Scan, pay, then enter the UTR number below.
-  </p>
-  {% endif %}
+/* Payment Layout */
+.payment-section {
+    margin-top: 30px;
+}
 
-  {% if rows and rows[0].status == 'Paid' %}
+.payment-card {
+    background: white;
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: 0 6px 25px rgba(44, 48, 85, 0.05);
+    border: 1px solid #f0eff8;
+    height: 100%;
+}
 
-  <p class="text-success mb-0">
-    This month is paid. Thank you.
-  </p>
+.payment-heading {
+    font-size: 19px;
+    font-weight: 750;
+    color: #303654;
+}
 
-{% else %}
+.payment-description {
+    font-size: 13px;
+    color: #9298aa;
+    line-height: 1.7;
+}
 
-  <form method="POST" action="/submit-utr">
+/* QR area */
+.qr-area {
+    background: linear-gradient(145deg, #f6f3ff, #f8faff);
+    border: 1px solid #eeebfa;
+    border-radius: 17px;
+    padding: 22px;
+    text-align: center;
+    margin: 22px 0;
+}
 
-    <input
-      class="form-control mb-2"
-      name="utr"
-      placeholder="UTR / Transaction number"
-      inputmode="numeric"
-      pattern="[0-9]{12}"
-      maxlength="12"
-      required
-    >
+.qr-area img {
+    width: 190px;
+    max-width: 100%;
+    background: white;
+    padding: 10px;
+    border-radius: 13px;
+    box-shadow: 0 5px 20px rgba(0,0,0,.06);
+}
 
-    <button class="btn btn-primary">
-      Submit UTR
-    </button>
+.qr-label {
+    color: #57517f;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 17px;
+}
 
-  </form>
+.qr-help {
+    color: #9895aa;
+    font-size: 12px;
+    margin: 14px 0 0;
+}
 
-{% endif %}
+/* Form */
+.payment-card label {
+    font-size: 13px;
+    font-weight: 650;
+    color: #505675;
+    margin-bottom: 9px;
+}
+
+.payment-card input {
+    padding: 13px;
+    border-radius: 11px;
+    border: 1px solid #e7e6f0;
+    font-size: 13px;
+}
+
+.payment-card input:focus {
+    border-color: #8170c5;
+    box-shadow: 0 0 0 3px rgba(129,112,197,.12);
+}
+
+.submit-payment {
+    width: 100%;
+    padding: 13px;
+    border-radius: 11px;
+    background: linear-gradient(110deg, #6556a6, #8973c4);
+    border: none;
+    color: white;
+    font-weight: 650;
+    font-size: 14px;
+    transition: .3s;
+}
+
+.submit-payment:hover {
+    background: #51448c;
+    color: white;
+    transform: translateY(-2px);
+}
+
+.secure-note {
+    text-align: center;
+    color: #a1a2b1;
+    font-size: 11px;
+    margin-top: 14px;
+}
+
+.paid-notice {
+    background: #eaf9f0;
+    border: 1px solid #d3f0df;
+    color: #218653;
+    padding: 17px;
+    border-radius: 13px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Responsive */
+@media(max-width: 576px) {
+    .contribution-banner {
+        padding: 25px 20px;
+    }
+
+    .contribution-banner h3 {
+        font-size: 22px;
+    }
+
+    .history-card,
+    .payment-card {
+        padding: 18px;
+    }
+}
+</style>
+
+
+<div class="contribution-ui">
+
+    <!-- Welcome Banner -->
+    <div class="contribution-banner">
+        <h3>My Contributions ✨</h3>
+        <p>
+            Every contribution makes our Sangha stronger.
+            Track your payments and stay connected.
+        </p>
+    </div>
+
+
+    <!-- Contribution History -->
+    <div class="history-card">
+
+        <div class="d-flex align-items-center gap-3">
+
+            <div class="history-icon">
+                ♧
+            </div>
+
+            <div>
+                <h5 class="section-heading">Payment History</h5>
+                <p class="section-description mb-0">
+                    Your monthly contribution records
+                </p>
+            </div>
+
+        </div>
+
+
+        <div class="table-responsive">
+
+            <table class="table">
+
+                <thead>
+                    <tr>
+                        <th>Month</th>
+                        <th>Amount</th>
+                        <th>Payment Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for r in rows %}
+
+                    <tr>
+
+                        <td class="fw-semibold">
+                            {{ r.month }}
+                        </td>
+
+                        <td class="amount-text">
+                            ₹{{ r.amount }}
+                        </td>
+
+                        <td>
+
+                            {% if r.status == 'Paid' %}
+
+                            <span class="status-paid">
+                                ✓ Paid
+                            </span>
+
+                            {% else %}
+
+                            <span class="status-pending">
+                                ◷ Pending
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="3"
+                            class="text-center py-5 text-muted">
+
+                            <div style="font-size:32px;margin-bottom:10px;">
+                                📋
+                            </div>
+
+                            No contribution records yet.
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- Payment Section -->
+    <div class="payment-section">
+
+        <div class="row g-4">
+
+            <!-- QR Card -->
+            <div class="col-lg-6">
+
+                <div class="payment-card">
+
+                    <div class="payment-heading">
+                        Make a Contribution
+                    </div>
+
+                    <p class="payment-description">
+                        Support your Sangha through a quick and
+                        secure UPI payment.
+                    </p>
+
+
+                    <div class="qr-area">
+
+                        <div class="qr-label">
+                            SCAN QR CODE TO PAY
+                        </div>
+
+                        <img
+                            src="{{ url_for('static', filename='qr.png') }}"
+                            alt="Sangha UPI QR"
+                        >
+
+                        <p class="qr-help">
+                            Open any UPI app and scan this QR code.
+                        </p>
+
+                    </div>
+
+                    <div class="payment-description mb-0">
+                        ♥ Thank you for being part of our Sangha community.
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- UTR Card -->
+            <div class="col-lg-6">
+
+                <div class="payment-card">
+
+                    <div class="payment-heading">
+                        Payment Verification
+                    </div>
+
+                    <p class="payment-description">
+                        Once you complete the payment, submit your
+                        transaction reference number.
+                    </p>
+
+
+                    {% if rows and rows[0].status == 'Paid' %}
+
+                    <div class="paid-notice">
+
+                        <div class="fw-bold mb-2">
+                            ✓ Payment Completed
+                        </div>
+
+                        This month's contribution is paid.
+                        Thank you for your support!
+
+                    </div>
+
+                    {% else %}
+
+                    <form method="POST" action="/submit-utr">
+
+                        <label>
+                            UTR / Transaction Number
+                        </label>
+
+                        <input
+                            type="text"
+                            class="form-control mb-4"
+                            name="utr"
+                            placeholder="Enter your 12-digit UTR number"
+                            inputmode="numeric"
+                            pattern="[0-9]{12}"
+                            maxlength="12"
+                            required
+                        >
+
+                        <button
+                            type="submit"
+                            class="btn submit-payment">
+
+                            Submit Payment Details →
+
+                        </button>
+
+                    </form>
+
+                    <div class="secure-note">
+                        🔒 Please enter the correct transaction number.
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
 
 </div>
 

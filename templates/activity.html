@@ -1,13 +1,121 @@
 {% extends "base.html" %}
 {% block content %}
-<h3>Activity Log</h3>
-<p class="text-muted">Latest 200 actions.</p>
-<div class="table-responsive"><table class="table table-striped mt-3">
-<thead><tr><th>#</th><th>User</th><th>Action</th><th>Time</th></tr></thead>
-<tbody>
-{% for r in rows %}
-<tr><td>{{ r.id }}</td><td>{{ r.name }}</td><td>{{ r.action }}</td>
-<td>{{ r.created_at.strftime('%d %b %Y, %I:%M %p') }}</td></tr>
-{% else %}<tr><td colspan="4" class="text-center">No activity yet.</td></tr>{% endfor %}
-</tbody></table></div>
+
+<style>
+.activity-page {
+    padding: 15px 5px;
+}
+
+.activity-header {
+    background: linear-gradient(135deg, #263b80, #7355c7);
+    color: white;
+    padding: 25px;
+    border-radius: 16px;
+    margin-bottom: 25px;
+}
+
+.activity-header h3 {
+    margin-bottom: 8px;
+    font-weight: 700;
+}
+
+.activity-header p {
+    margin: 0;
+    color: #e4e7ff;
+}
+
+.activity-card {
+    background: white;
+    padding: 22px;
+    border-radius: 16px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+}
+
+.activity-card table {
+    margin-bottom: 0;
+    vertical-align: middle;
+}
+
+.activity-card thead {
+    background: #f0efff;
+    color: #35346b;
+}
+
+.activity-card th {
+    padding: 15px;
+    white-space: nowrap;
+}
+
+.activity-card td {
+    padding: 14px 15px;
+}
+
+.activity-card tbody tr:hover {
+    background: #f8f7ff;
+}
+
+.action-text {
+    color: #5144a0;
+    font-weight: 500;
+}
+
+.user-text {
+    font-weight: 600;
+    color: #30345f;
+}
+
+@media (max-width: 576px) {
+    .activity-header {
+        padding: 20px;
+    }
+
+    .activity-card {
+        padding: 12px;
+    }
+}
+</style>
+
+<div class="activity-page">
+
+    <div class="activity-header">
+        <h3>📋 Activity Log</h3>
+        <p>Monitor the latest 200 actions performed in the system.</p>
+    </div>
+
+    <div class="activity-card">
+        <h5 class="mb-3">Recent Activities</h5>
+
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>User</th>
+                        <th>Action</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for r in rows %}
+                    <tr>
+                        <td>{{ r.id }}</td>
+                        <td class="user-text">{{ r.name }}</td>
+                        <td class="action-text">{{ r.action }}</td>
+                        <td>{{ r.created_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-4">
+                            No activity yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
 {% endblock %}

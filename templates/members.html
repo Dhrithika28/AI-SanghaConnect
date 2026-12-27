@@ -2,85 +2,309 @@
 
 {% block content %}
 
-<h3>Members</h3>
+<style>
+.members-page {
+    padding: 15px 5px 40px;
+    color: #303654;
+}
 
-<div class="table-responsive">
-  <table class="table table-striped mt-3">
+.members-banner {
+    background: linear-gradient(120deg, #343b75, #6656a5, #8974bd);
+    padding: 32px;
+    border-radius: 22px;
+    color: white;
+    margin-bottom: 28px;
+}
 
-    <thead>
-      <tr>
-        <th>#</th>
-        <th>Name</th>
-        <th>Email</th>
-        <th>Role</th>
-        <th>Status</th>
-        <th>Action</th>
-      </tr>
-    </thead>
+.members-banner h3 {
+    color: white;
+    font-size: 26px;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
 
-    <tbody>
+.members-banner p {
+    color: #e8e2fa;
+    font-size: 14px;
+    margin: 0;
+}
 
-      {% for m in members %}
-      <tr>
+.members-card {
+    background: white;
+    border: 1px solid #efedf7;
+    border-radius: 19px;
+    padding: 24px;
+    box-shadow: 0 7px 28px rgba(44, 48, 85, .05);
+}
 
-        <td>{{ m.id }}</td>
-        <td>{{ m.name }}</td>
-        <td>{{ m.email }}</td>
-        <td>{{ m.role }}</td>
+.members-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
 
-        <td>
-          {% if m.status == 'active' %}
-            <span class="badge bg-success">active</span>
-          {% elif m.status == 'pending' %}
-            <span class="badge bg-warning text-dark">pending</span>
-          {% else %}
-            <span class="badge bg-secondary">inactive</span>
-          {% endif %}
-        </td>
+.members-heading h5 {
+    color: #343b75;
+    font-size: 18px;
+    font-weight: 750;
+    margin: 0;
+}
 
-        <td>
+.members-label {
+    background: #f0edff;
+    color: #6556a6;
+    padding: 8px 14px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
+}
 
-          {% if m.status != 'active' %}
-          <form method="POST"
-                action="/admin/members/{{ m.id }}/approve"
-                class="d-inline">
+.members-page .table {
+    margin-bottom: 0;
+    vertical-align: middle;
+}
 
-            <button class="btn btn-sm btn-success">
-              Approve
-            </button>
+.members-page .table thead th {
+    background: #f5f2ff;
+    color: #6556a6;
+    font-size: 12px;
+    font-weight: 750;
+    padding: 15px 13px;
+    border-bottom: 1px solid #eae5f5;
+    white-space: nowrap;
+}
 
-          </form>
-          {% endif %}
+.members-page .table tbody td {
+    color: #555b78;
+    font-size: 13px;
+    padding: 15px 13px;
+    border-bottom: 1px solid #f0eef6;
+}
 
-          {% if m.status == 'active' and m.id != session['user_id'] %}
-          <form method="POST"
-                action="/admin/members/{{ m.id }}/deactivate"
-                class="d-inline">
+.members-page .table tbody tr:hover {
+    background: #faf9ff;
+}
 
-            <button class="btn btn-sm btn-danger">
-              Deactivate
-            </button>
+.member-name {
+    color: #343b75;
+    font-weight: 700;
+}
 
-          </form>
-          {% endif %}
+.member-id {
+    color: #999caf;
+    font-weight: 600;
+}
 
-        </td>
+.member-status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 750;
+    text-transform: capitalize;
+}
 
-      </tr>
+.status-active {
+    background: #e6f7ed;
+    color: #24834c;
+}
 
-      {% else %}
+.status-pending {
+    background: #fff4d9;
+    color: #9b7015;
+}
 
-      <tr>
-        <td colspan="6" class="text-center">
-          No members yet.
-        </td>
-      </tr>
+.status-inactive {
+    background: #f0f0f3;
+    color: #777b8c;
+}
 
-      {% endfor %}
+.member-action {
+    display: inline-block;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 13px;
+    font-size: 12px;
+    font-weight: 700;
+    transition: .2s;
+    margin: 2px;
+}
 
-    </tbody>
+.approve-btn {
+    background: #e6f7ed;
+    color: #24834c;
+}
 
-  </table>
+.approve-btn:hover {
+    background: #24834c;
+    color: white;
+}
+
+.deactivate-btn {
+    background: #fff0f0;
+    color: #c34d55;
+}
+
+.deactivate-btn:hover {
+    background: #c34d55;
+    color: white;
+}
+
+.no-members {
+    padding: 35px 15px !important;
+    text-align: center;
+    color: #989caf !important;
+}
+
+.no-members-icon {
+    display: block;
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+@media(max-width:576px) {
+    .members-banner {
+        padding: 24px 20px;
+    }
+
+    .members-banner h3 {
+        font-size: 22px;
+    }
+
+    .members-card {
+        padding: 16px;
+    }
+}
+</style>
+
+<div class="members-page">
+
+    <div class="members-banner">
+        <h3>👥 Members Management</h3>
+        <p>
+            Manage community members, review registrations
+            and control member access.
+        </p>
+    </div>
+
+    <div class="members-card">
+
+        <div class="members-heading">
+            <h5>Community Members</h5>
+            <span class="members-label">Member Directory</span>
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table mt-2">
+
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Member Name</th>
+                        <th>Email Address</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for m in members %}
+
+                    <tr>
+
+                        <td>
+                            <span class="member-id">{{ m.id }}</span>
+                        </td>
+
+                        <td>
+                            <span class="member-name">{{ m.name }}</span>
+                        </td>
+
+                        <td>{{ m.email }}</td>
+
+                        <td>{{ m.role }}</td>
+
+                        <td>
+
+                            {% if m.status == 'active' %}
+                                <span class="member-status status-active">
+                                    ● Active
+                                </span>
+
+                            {% elif m.status == 'pending' %}
+                                <span class="member-status status-pending">
+                                    ● Pending
+                                </span>
+
+                            {% else %}
+                                <span class="member-status status-inactive">
+                                    ● Inactive
+                                </span>
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {% if m.status != 'active' %}
+
+                            <form method="POST"
+                                  action="/admin/members/{{ m.id }}/approve"
+                                  class="d-inline">
+
+                                <button type="submit" class="member-action approve-btn">
+                                    ✓ Approve
+                                </button>
+
+                            </form>
+
+                            {% endif %}
+
+                            {% if m.status == 'active' and m.id != session['user_id'] %}
+
+                            <form method="POST"
+                                  action="/admin/members/{{ m.id }}/deactivate"
+                                  class="d-inline">
+
+                                <button type="submit" class="member-action deactivate-btn">
+                                    Deactivate
+                                </button>
+
+                            </form>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="6" class="no-members">
+                            <span class="no-members-icon">👥</span>
+                            <strong>No members yet</strong>
+                            <br>
+                            <small>Registered members will appear here.</small>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
 </div>
 
 {% endblock %}
